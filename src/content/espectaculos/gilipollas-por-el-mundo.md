@@ -25,7 +25,10 @@ venue: Teatre Muntaner · Carrer de Muntaner 4, Barcelona
 duration: 60´
 price: Desde 18 €
 draft: false
-ventaQwantic: []
+ventaQwantic:
+  - date: "2026-12-05"
+    time: "21:00"
+    estado: "ultimas"
 ---
 
 No te pierdas Gilipollas por el Mundo- Noche inolvidable de Risas con Carolina Noriega en el Teatre Muntaner.

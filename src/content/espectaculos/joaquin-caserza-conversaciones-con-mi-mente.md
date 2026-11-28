@@ -9,9 +9,6 @@ poster: ./joaquin-caserza-conversaciones-con-mi-mente.jpg
 accent: "#608cbe"
 accentInk: "#ffffff"
 dates:
-  - date: "2026-11-28"
-    time: "21:00"
-    session: "459746"
   - date: "2026-11-29"
     time: "12:30"
     session: "459747"
@@ -60,9 +57,6 @@ cast:
       el cartel de \"Sold Out\" por la mayoría de los teatros por los que está
       pasando."
 ventaQwantic:
-  - date: "2026-11-28"
-    time: "21:00"
-    estado: "ultimas"
   - date: "2026-11-29"
     time: "12:30"
     estado: "ultimas"
