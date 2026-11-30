@@ -304,19 +304,8 @@ links:
     url: https://www.cortaelcablerojo.com/CCRBarna.html
 venue: Teatre Muntaner · Carrer de Muntaner 4, Barcelona
 price: Desde 20 €
-castNote: «Del 19 al 22 y del 26 al 29 de noviembre, Mai Boncompte no estará en
-  el reparto.
 draft: false
-avisoCa: "Avís de repartiment: del 19 al 22 i del 26 al 29 de novembre, la Mai
-  Boncompte no serà al repartiment."
-aviso: "Aviso de reparto: del 19 al 22 y del 26 al 29 de noviembre, Mai
-  Boncompte no estará en el reparto."
-avisoHasta: 2026-11-29
 ---
-Funciones desde 12 de noviembre desactivada venta, durante la mañana de hoy las volveremos a abrir. Disculpen las molestias.
-
-
-
 "CORTA EL CABLE ROJO" SIGUE ARRASANDO EN BARCELONA!
 
 Después de 13 temporadas triunfando en la Gran Vía Madrid y de 3 temporadas en el teatre Apolo Barcelonés, el espectáculo más divertido, arriesgado, original y moderno se presenta ahora en el renacido Teatre Muntaner con más funciones y nuevos horarios.

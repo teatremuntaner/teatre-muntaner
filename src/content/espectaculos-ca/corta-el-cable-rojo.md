@@ -12,10 +12,6 @@ sourceHash: 1eed1ecf11d62047
 generated: true
 ---
 
-Funcions des de 12 de novembre desactivada venda, durant el matí d'avui les tornarem a obrir. Disculpin les molèsties.
-
-
-
 "TALA EL CABLE ROJO" CONTINUA ARRASANT A BARCELONA!
 
 Després de 13 temporades triomfant en la Gran Via Madrid i de 3 temporades en el teatre Apol·lo Barcelonés, l'espectacle més divertit, arriscat, original i modern es presenta ara en el renascut Teatre Muntaner amb més funcions i nous horaris.
