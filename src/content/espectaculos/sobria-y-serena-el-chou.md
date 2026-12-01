@@ -1,11 +1,11 @@
 ---
 title: Sobria y Serena. El Chou
 promoCampana:
-  campana: Black Friday
-  texto: 30% descuento - 20 Entradas máximo por función - Introducir código BFSOB
-  funciones: "Funciones Febrero - "
-  desde: 2026-11-20
-  hasta: 2026-11-27
+  campana: null
+  texto: ""
+  funciones: ""
+  desde: ""
+  hasta: ""
 category: Comedia
 genres:
   - Humor
@@ -14,11 +14,11 @@ poster: ./sobria-y-serena-el-chou.jpg
 accent: "#be607d"
 accentInk: "#ffffff"
 dates:
-  - date: "2027-02-18"
-    time: "20:00"
+  - date: 2027-02-18
+    time: 20:00
     session: "460552"
-  - date: "2027-02-19"
-    time: "22:30"
+  - date: 2027-02-19
+    time: 22:30
     session: "460553"
 ventaQwantic: []
 ticketUrl: https://lamuntaner.entradas.plus/entradas/comprarEvento?idEvento=21707
@@ -26,7 +26,7 @@ qwanticEventId: "21707"
 draft: false
 artist: Arantxa y Jazmín
 priceFrom: 20
-saleStart: "2026-11-03T13:27"
+saleStart: 2026-11-03T13:27
 venue: Teatre Muntaner · Carrer de Muntaner 4, Barcelona
 duration: 90 Minutos
 price: Desde 20 €
