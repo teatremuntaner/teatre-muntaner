@@ -22,6 +22,7 @@
 // quedan dentro de la casilla como en pantalla grande: apretadas, pero se pueden pulsar.
 import type { MesConFunciones, Pase } from '../lib/schedule';
 import type { Venta } from '../lib/disponibilidad';
+import { claveFuncion, ultimaFuncion } from '../lib/funciones-pasadas';
 
 interface Props {
   meses: MesConFunciones[];
@@ -79,6 +80,9 @@ const semanas = (mes: MesConFunciones) => Math.ceil((mes.huecoInicial + mes.celd
                   if (!celda) return <td class="calf__celda calf__celda--fuera"></td>;
                   const pases = celda.dia ? conHora(celda.dia.pases) : [];
                   const cuando = celda.dia ? `${celda.dia.dow} ${celda.dia.dayMonth}` : '';
+                  // Cuándo empieza la última función del día: a esa hora, el día se apaga
+                  // como los ya pasados (guion de abajo, src/lib/funciones-pasadas.ts).
+                  const diaHasta = pases.length ? ultimaFuncion(pases.map((p) => ({ date: celda.date, time: p.time }))) : undefined;
                   return (
                     <td
                       class:list={['calf__celda', {
@@ -86,6 +90,8 @@ const semanas = (mes: MesConFunciones) => Math.ceil((mes.huecoInicial + mes.celd
                         'calf__celda--pasado': celda.date < hoy,
                       }]}
                       data-cuando={cuando}
+                      data-fecha={celda.date}
+                      data-dia-hasta={diaHasta}
                     >
                       <span class="calf__num">{celda.num}</span>
                       {pases.length > 0 && (
@@ -96,11 +102,11 @@ const semanas = (mes: MesConFunciones) => Math.ceil((mes.huecoInicial + mes.celd
                           <span class="calf__horas">
                             {pases.map((pase) => (
                               venta(celda.date, pase.time) === 'agotada'
-                                ? <span class="calf__hora calf__hora--agotada"><s>{pase.time}</s><span>{textosVenta.agotada}</span></span>
+                                ? <span class="calf__hora calf__hora--agotada" data-hasta={claveFuncion(celda.date, pase.time)}><s>{pase.time}</s><span>{textosVenta.agotada}</span></span>
                                 : enlace(pase)
-                                ? <a class:list={['calf__hora', { 'calf__hora--ultimas': venta(celda.date, pase.time) === 'ultimas' }]} href={enlace(pase)} target="_blank" rel="noopener"
+                                ? <a class:list={['calf__hora', { 'calf__hora--ultimas': venta(celda.date, pase.time) === 'ultimas' }]} href={enlace(pase)} target="_blank" rel="noopener" data-hasta={claveFuncion(celda.date, pase.time)}
                                      aria-label={venta(celda.date, pase.time) === 'ultimas' ? textosVenta.conUltimas(etiquetaCompra(celda.dia!.dow, celda.dia!.dayMonth, pase.time)) : etiquetaCompra(celda.dia!.dow, celda.dia!.dayMonth, pase.time)}>{pase.time}{venta(celda.date, pase.time) === 'ultimas' && <span>{textosVenta.ultimas}</span>}</a>
-                                : <span class="calf__hora calf__hora--sin-venta">{pase.time}</span>
+                                : <span class="calf__hora calf__hora--sin-venta" data-hasta={claveFuncion(celda.date, pase.time)}>{pase.time}</span>
                             ))}
                           </span>
                         </>
@@ -224,7 +230,9 @@ const semanas = (mes: MesConFunciones) => Math.ceil((mes.huecoInicial + mes.celd
 <script>
   // Lo único que hace esto es ENSEÑAR Y ESCONDER lo que ya está escrito en la página: cambiar
   // de mes y, en el móvil, llevar las horas de un día al panel de abajo. No calcula ninguna
-  // fecha ni arma ningún enlace: todo eso viene hecho del servidor.
+  // fecha ni arma ningún enlace: todo eso viene hecho del servidor. Lo único que mira es la
+  // hora de Madrid, para apagar lo que ya ha empezado (src/lib/funciones-pasadas.ts).
+  import { alPasarElTiempo, yaEmpezada } from '../lib/funciones-pasadas';
   document.querySelectorAll('[data-calendario-ficha]').forEach((cal) => {
     const meses = Array.from(cal.querySelectorAll('.calf__mes'));
     const panel = cal.querySelector('.calf__panel');
@@ -273,6 +281,38 @@ const semanas = (mes: MesConFunciones) => Math.ceil((mes.huecoInicial + mes.celd
        no llega a ejecutarse, se ven todos los meses seguidos con sus horas dentro, que es la
        versión sin JavaScript y funciona. No hay parpadeo porque el calendario vive dentro de
        un desplegable que empieza cerrado. (Codex, ronda 18.) */
+    /* LO QUE YA HA EMPEZADO SE APAGA aunque la web no se haya vuelto a desplegar. Cada hora
+       se esconde sola (data-hasta, en BaseLayout); aquí, el día que se queda sin horas pasa a
+       ser un día pasado (sin punto ni botón), los días que ya han pasado se apagan, y si el mes
+       que se enseña se ha quedado sin funciones se pasa al primero que todavía las tenga. */
+    const conFunciones = (mes: Element | undefined) => !!mes?.querySelector('.calf__celda--hay');
+    let primeraVez = true;
+    alPasarElTiempo((ahora) => {
+      const hoy = ahora.slice(0, 10);
+      const actual = meses.find((mes) => !mes.classList.contains('calf__mes--otro'));
+      const teniaFunciones = conFunciones(actual);
+      cal.querySelectorAll<HTMLElement>('.calf__celda[data-fecha]').forEach((celda) => {
+        const fecha = celda.dataset.fecha ?? '';
+        if (celda.classList.contains('calf__celda--hay') && yaEmpezada(celda.dataset.diaHasta, ahora)) {
+          if (celda.classList.contains('calf__celda--elegido')) limpiar();
+          celda.classList.remove('calf__celda--hay');
+          celda.querySelector('.calf__toca')?.remove();
+        }
+        if (fecha < hoy || (fecha === hoy && !celda.classList.contains('calf__celda--hay') && celda.dataset.diaHasta)) {
+          celda.classList.add('calf__celda--pasado');
+        }
+      });
+      // Al cargar, o si el mes que se estaba viendo se acaba de quedar vacío: al primero que
+      // tenga funciones. Si alguien ha vuelto a un mes ya pasado a propósito, no se le mueve.
+      const destino = meses.find((mes) => conFunciones(mes));
+      if (actual && destino && actual !== destino && (primeraVez || teniaFunciones) && !conFunciones(actual)) {
+        actual.classList.add('calf__mes--otro');
+        destino.classList.remove('calf__mes--otro');
+        limpiar();
+      }
+      primeraVez = false;
+    });
+
     cal.setAttribute('data-js', '');
   });
 </script>

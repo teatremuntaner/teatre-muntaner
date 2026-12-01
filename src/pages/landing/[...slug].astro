@@ -8,7 +8,8 @@ import { Image } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import VideoYoutube from '../../components/VideoYoutube.astro';
 import { summarize, hoyEnMadrid } from '../../lib/schedule';
-import { todoAgotado } from '../../lib/disponibilidad';
+import { todoAgotado, ventaDe } from '../../lib/disponibilidad';
+import { ultimaFuncion, agotadoDesde } from '../../lib/funciones-pasadas';
 import { limpiaEspacios } from '../../lib/espacios.mjs';
 
 export async function getStaticPaths() {
@@ -29,8 +30,14 @@ const d = show.data;
 const sch = d.dates.length ? summarize(d.dates) : null;
 const today = hoyEnMadrid();
 const archived = d.dates.length > 0 && !d.dates.some((x) => x.date >= today);
+// Cuándo empieza la última función: a esa hora, en el navegador, se esconden el horario y los
+// botones de comprar y sale «Funciones finalizadas» (src/lib/funciones-pasadas.ts).
+const ultima = ultimaFuncion(d.dates) || undefined;
 // Todas las funciones por venir agotadas: los botones no llevan a la venta (src/lib/disponibilidad.ts).
 const sinEntradas = todoAgotado(d, today);
+// Cuándo pasa a estar todo agotado: a esa hora, en el navegador, los botones cambian a
+// «Entradas agotadas» (src/lib/funciones-pasadas.ts).
+const agota = sinEntradas ? '' : agotadoDesde(d.dates, (s) => ventaDe(d, s.date, s.time) === 'agotada');
 const genre = d.genres.length ? d.genres.join(' · ') : d.category;
 const ytId = d.youtube
   ? (d.youtube.match(/(?:youtu\.be\/|v=|embed\/|shorts\/|^)([A-Za-z0-9_-]{11})/)?.[1] ?? '')
@@ -72,12 +79,13 @@ const desc =
             <p class="lp__schedule lp__schedule--ended">Funciones finalizadas</p>
           ) : (
             <>
+              {ultima && <p class="lp__schedule lp__schedule--ended" data-desde={ultima} hidden>Funciones finalizadas</p>}
               {/* Si hay mas de un horario, `full` viene vacio a proposito (ver src/lib/schedule.ts).
                   Aqui, que es una pagina de comprar y nada mas, se cae a la version compacta en vez de
                   dejar el hueco sin decir cuando hay funcion. */}
-              {(sch?.full || sch?.card) && <p class="lp__schedule">{sch.full || sch.card}</p>}
+              {(sch?.full || sch?.card) && <p class="lp__schedule" data-hasta={ultima}>{sch.full || sch.card}</p>}
               {sch && sch.loose.length > 0 && (
-                <p class="lp__loose">{sch.full ? 'Funciones especiales: ' : ''}{sch.loose.join(' · ')}</p>
+                <p class="lp__loose" data-hasta={ultima}>{sch.full ? 'Funciones especiales: ' : ''}{sch.loose.join(' · ')}</p>
               )}
               {!sch && d.dateText && <p class="lp__schedule">{d.dateText}</p>}
             </>
@@ -86,13 +94,16 @@ const desc =
           {d.promo && <p class="lp__promo">🎟 {d.promo}</p>}
 
           {!archived && (
-            <div class="lp__cta">
+            <div class="lp__cta" data-hasta={ultima}>
               {sinEntradas ? (
                 <span class="btn btn--agotado lp__buy" aria-disabled="true">Entradas agotadas</span>
               ) : (
-                <a class="btn btn--accent lp__buy" data-buy href={d.ticketUrl} target="_blank" rel="noopener">
-                  Comprar entradas{d.price ? ` · ${d.price.toLowerCase()}` : ''}
-                </a>
+                <>
+                  <a class="btn btn--accent lp__buy" data-buy href={d.ticketUrl} target="_blank" rel="noopener" data-hasta={agota || undefined}>
+                    Comprar entradas{d.price ? ` · ${d.price.toLowerCase()}` : ''}
+                  </a>
+                  {agota && <span class="btn btn--agotado lp__buy" aria-disabled="true" data-desde={agota} hidden>Entradas agotadas</span>}
+                </>
               )}
             </div>
           )}
@@ -139,14 +150,17 @@ const desc =
     )}
 
     {!archived && (
-      <section class="wrap lp__final">
+      <section class="wrap lp__final" data-hasta={ultima}>
         <p class="lp__final-lead">{sch?.full || sch?.card || d.dateText || ''}</p>
         {sinEntradas ? (
           <span class="btn btn--agotado lp__buy lp__buy--big" aria-disabled="true">Entradas agotadas</span>
         ) : (
-          <a class="btn btn--accent lp__buy lp__buy--big" data-buy href={d.ticketUrl} target="_blank" rel="noopener">
-            Comprar entradas{d.price ? ` · ${d.price.toLowerCase()}` : ''}
-          </a>
+          <>
+            <a class="btn btn--accent lp__buy lp__buy--big" data-buy href={d.ticketUrl} target="_blank" rel="noopener" data-hasta={agota || undefined}>
+              Comprar entradas{d.price ? ` · ${d.price.toLowerCase()}` : ''}
+            </a>
+            {agota && <span class="btn btn--agotado lp__buy lp__buy--big" aria-disabled="true" data-desde={agota} hidden>Entradas agotadas</span>}
+          </>
         )}
       </section>
     )}
@@ -161,13 +175,16 @@ const desc =
   </article>
 
   {!archived && (
-    <div class="lp__sticky" aria-hidden="false">
+    <div class="lp__sticky" aria-hidden="false" data-hasta={ultima}>
       {sinEntradas ? (
         <span class="btn btn--agotado lp__buy" aria-disabled="true">Entradas agotadas</span>
       ) : (
-        <a class="btn btn--accent lp__buy" data-buy href={d.ticketUrl} target="_blank" rel="noopener">
-          Comprar entradas{d.price ? ` · ${d.price.toLowerCase()}` : ''}
-        </a>
+        <>
+          <a class="btn btn--accent lp__buy" data-buy href={d.ticketUrl} target="_blank" rel="noopener" data-hasta={agota || undefined}>
+            Comprar entradas{d.price ? ` · ${d.price.toLowerCase()}` : ''}
+          </a>
+          {agota && <span class="btn btn--agotado lp__buy" aria-disabled="true" data-desde={agota} hidden>Entradas agotadas</span>}
+        </>
       )}
     </div>
   )}

@@ -34,8 +34,12 @@ function normaliza(estado?: string): Venta | 'normal' | undefined {
   return undefined; // vacío o desconocido: como si no hubiera marca
 }
 
+// Una marca sin hora vale para todo el día; una con hora, solo para la función de esa hora.
+// Antes una función sin hora casaba también con la marca de otra hora del mismo día, y una
+// «agotada» de las 19:00 la cerraba aunque siguiera a la venta (Codex, 01/12/2026; no hay
+// ningún día así en las fichas de hoy).
 const casa = (m: Marca, date: string, time?: string) =>
-  m.date === date && (!m.time || !time || m.time === time);
+  m.date === date && (!m.time || m.time === time);
 
 /** La venta de la función de `date` a la hora `time`. */
 export function ventaDe(d: ConVenta, date: string, time?: string): Venta {

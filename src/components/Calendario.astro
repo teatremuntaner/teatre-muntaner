@@ -7,6 +7,8 @@ import { getCollection } from 'astro:content';
 import { useT, langFromPath, localePath } from '../i18n';
 import { ventaDe } from '../lib/disponibilidad';
 import { urlDeLaFuncion } from '../lib/compra';
+import { hoyEnMadrid } from '../lib/schedule';
+import { claveFuncion } from '../lib/funciones-pasadas';
 
 const lang = langFromPath(Astro.url.pathname);
 const t = useT(lang);
@@ -17,15 +19,18 @@ const MONTHS = MONTH_KEYS.map((k) => t(k));
 // Iniciales de la cabecera de la rejilla, con el lunes primero.
 const WD = ['cal.diaCorto.lunes', 'cal.diaCorto.martes', 'cal.diaCorto.miercoles', 'cal.diaCorto.jueves', 'cal.diaCorto.viernes', 'cal.diaCorto.sabado', 'cal.diaCorto.domingo'].map((k) => t(k));
 
-const today = new Date();
-today.setHours(0, 0, 0, 0);
+// Hoy EN MADRID, como la cartelera (`isArchived`): con new Date() salía el día del servidor de
+// Netlify, que va en UTC, y entre las 00:00 y las 02:00 de aquí todavía era ayer.
+const todayStr = hoyEnMadrid();
+const today = new Date(+todayStr.slice(0, 4), +todayStr.slice(5, 7) - 1, +todayStr.slice(8, 10));
 const pad = (n: number) => String(n).padStart(2, '0');
 const iso = (y: number, m: number, d: number) => `${y}-${pad(m + 1)}-${pad(d)}`;
-const todayStr = iso(today.getFullYear(), today.getMonth(), today.getDate());
 
 const shows = await getCollection('espectaculos', ({ data }) => !data.draft && !data.unlisted);
 
-type Fn = { date: string; time: string; title: string; accent: string; ink: string; poster: string; href: string; buy: string; alarm: boolean; venta: string | null };
+// `k`: cuándo empieza, en hora de Madrid (src/lib/funciones-pasadas.ts). El navegador quita
+// del calendario las que ya han empezado aunque la web no se haya vuelto a desplegar.
+type Fn = { k: string; date: string; time: string; title: string; accent: string; ink: string; poster: string; href: string; buy: string; alarm: boolean; venta: string | null };
 const fns: Fn[] = [];
 for (const s of shows) {
   const d = s.data;
@@ -34,7 +39,7 @@ for (const s of shows) {
   for (const dt of d.dates) {
     if (dt.date >= todayStr) {
       fns.push({
-        date: dt.date, time: dt.time ?? '',
+        k: claveFuncion(dt.date, dt.time), date: dt.date, time: dt.time ?? '',
         title: d.title, accent: d.accent ?? '#bd221f', ink: d.accentInk ?? '#ffffff',
         // «Comprar» de un día abre esa función en la venta si la ficha trae su número.
         poster: d.poster.src, href, buy: buy && urlDeLaFuncion(buy, d.qwanticEventId, dt.session), alarm: !!d.ticketAlarm,
@@ -93,6 +98,11 @@ const i18n = {
   cartelDe: t('cal.cartelDe'), // lleva {titulo}: lo sustituye el navegador
   agotada: t('venta.agotada'),
   ultimasEntradas: t('venta.ultimasEntradas'),
+  // Para rehacer el sello del chip y la etiqueta del día cuando pasa una función. Las dos
+  // últimas llevan {texto}: lo sustituye el navegador.
+  ultimas: t('venta.ultimas'),
+  conAgotada: t('venta.conAgotada'),
+  conUltimas: t('venta.conUltimas'),
 };
 const rotuloVenta = { agotada: t('venta.agotada'), ultimas: t('venta.ultimas') };
 const conVenta = (titulo: string, v: string | null) =>
@@ -116,7 +126,7 @@ const conVenta = (titulo: string, v: string | null) =>
       <div class="cal__grid-wrap">
         <div class="cal__weekdays">{WD.map((w) => <span>{w}</span>)}</div>
         {months.map((mm, idx) => (
-          <div class="cal__grid" data-month={idx} hidden={idx !== startIdx}>
+          <div class="cal__grid" data-month={idx} data-mes={`${mm.y}-${pad(mm.m + 1)}`} hidden={idx !== startIdx}>
             {matrix(mm.y, mm.m).map((cell) => {
               if (!cell) return <span class="cal__cell cal__cell--empty" aria-hidden="true"></span>;
               const dayFns = fnsByDate.get(cell.ds) ?? [];
@@ -125,7 +135,12 @@ const conVenta = (titulo: string, v: string | null) =>
               const chips = [];
               if (has) {
                 const seen = new Set();
-                for (const f of dayFns) if (!seen.has(f.title)) { seen.add(f.title); chips.push({ title: f.title, accent: f.accent, venta: ventaDelDia(dayFns, f.title) }); }
+                for (const f of dayFns) if (!seen.has(f.title)) {
+                  seen.add(f.title);
+                  // Se esconde cuando empieza la última función de ese espectáculo ese día.
+                  const hasta = dayFns.filter((x) => x.title === f.title).reduce((m, x) => (x.k > m ? x.k : m), '');
+                  chips.push({ title: f.title, accent: f.accent, venta: ventaDelDia(dayFns, f.title), hasta });
+                }
               }
               // La marca del día en el móvil, donde el chip es una barrita: la más fuerte del día.
               const ventaDia = chips.some((c) => c.venta === 'agotada') ? 'agotada' : chips.some((c) => c.venta === 'ultimas') ? 'ultimas' : null;
@@ -133,8 +148,10 @@ const conVenta = (titulo: string, v: string | null) =>
               // escondido detrás del «+1» no luce (Carlos, 05/11/2026: es un reclamo de éxito).
               const peso = (v: string | null) => (v === 'agotada' ? 0 : v === 'ultimas' ? 1 : 2);
               chips.sort((a, b) => peso(a.venta) - peso(b.venta));
-              const shown = chips.slice(0, 2);
-              const more = chips.length - shown.length;
+              // Se pintan todos, pero solo se ven dos y el «+N»: los demás van con
+              // cal__chip--extra y el navegador los saca si uno de los dos ya ha pasado.
+              const shown = chips;
+              const more = Math.max(0, chips.length - 2);
               const label = has ? `${cell.dnum}: ${chips.map((c) => conVenta(c.title, c.venta)).join(', ')}` : String(cell.dnum);
               return (
                 <button
@@ -149,8 +166,8 @@ const conVenta = (titulo: string, v: string | null) =>
                   {ventaDia && <span class={`cal__venta cal__venta--${ventaDia}`} aria-hidden="true"></span>}
                   {has && (
                     <span class="cal__chips">
-                      {shown.map((c) => (
-                        <span class:list={['cal__chip', c.venta && `cal__chip--${c.venta}`]} style={`--c:${c.accent}`}>
+                      {shown.map((c, i) => (
+                        <span class:list={['cal__chip', c.venta && `cal__chip--${c.venta}`, { 'cal__chip--extra': i >= 2 }]} style={`--c:${c.accent}`} data-hasta={c.hasta}>
                           <span class="cal__chip-titulo">{c.title}</span>
                           {c.venta && <span class="cal__chip-venta">{c.venta === 'agotada' ? rotuloVenta.agotada : rotuloVenta.ultimas}</span>}
                         </span>
@@ -172,9 +189,12 @@ const conVenta = (titulo: string, v: string | null) =>
   <script type="application/json" id="cal-data" set:html={JSON.stringify({ fns, labels, startIdx, selDate, i18n })}></script>
 
   <script>
+    import { alPasarElTiempo, yaEmpezada } from '../lib/funciones-pasadas';
     const raw = document.getElementById('cal-data');
     const data = JSON.parse(raw?.textContent || '{}');
     const fns = data.fns || [];
+    // Las que todavía no han empezado (se recalcula con la hora de Madrid, más abajo).
+    let vivas = fns;
     const labels = data.labels || [];
     const grids = Array.from(document.querySelectorAll('.cal__grid')) as HTMLElement[];
     const monthEl = document.getElementById('calMonth');
@@ -200,8 +220,9 @@ const conVenta = (titulo: string, v: string | null) =>
     navs.forEach((b) => b.addEventListener('click', () => showMonth(active + Number(b.dataset.nav))));
 
     function renderDetail(ds) {
-      const list = fns.filter((f) => f.date === ds);
+      const list = vivas.filter((f) => f.date === ds);
       if (!detail) return;
+      detail.dataset.claves = list.map((f) => f.k).join(' ');
       if (!list.length) { detail.innerHTML = ''; return; }
       const d = new Date(ds + 'T00:00:00');
       const head = `${WD[d.getDay()]} ${d.getDate()} ${MO[d.getMonth()]}`;
@@ -243,6 +264,122 @@ const conVenta = (titulo: string, v: string | null) =>
       const sel = document.querySelector(`.cal__cell[data-date="${data.selDate}"]`);
       if (sel) selectCell(sel);
     }
+
+    // LO QUE YA HA EMPEZADO SALE DEL CALENDARIO, con la hora de Madrid y aunque la web no se
+    // haya vuelto a desplegar (src/lib/funciones-pasadas.ts). El día que se queda sin funciones
+    // deja de ser pulsable, como los demás días vacíos; si era el elegido, se elige el primero
+    // que todavía tenga funciones y se va a su mes.
+    const conTexto = (plantilla, texto) => String(plantilla || '{texto}').split('{texto}').join(texto);
+    let antes = -1;
+    // Lo que se crea aquí no lleva la marca con la que Astro aplica los estilos de este
+    // componente (data-astro-cid-…): se copia de un hermano que sí la lleva.
+    const conEstiloDe = (nuevo: HTMLElement, modelo: Element | null) => {
+      for (const a of Array.from(modelo?.attributes ?? [])) if (a.name.startsWith('data-astro-cid')) nuevo.setAttribute(a.name, a.value);
+      return nuevo;
+    };
+    alPasarElTiempo((ahora) => {
+      vivas = fns.filter((f) => !yaEmpezada(f.k, ahora));
+      const hoy = ahora.slice(0, 10);
+      document.querySelectorAll<HTMLButtonElement>('.cal__cell[data-date]').forEach((c) => {
+        c.classList.toggle('is-today', c.dataset.date === hoy);
+      });
+      if (vivas.length === antes) return;
+      antes = vivas.length;
+      document.querySelectorAll<HTMLButtonElement>('.cal__cell.has-fn').forEach((c) => {
+        const delDia = vivas.filter((f) => f.date === c.dataset.date);
+        if (delDia.length) {
+          // Quedan funciones: los chips de lo que ya ha pasado se van (data-hasta) y suben los
+          // siguientes; el «+N», el color del día, el punto de venta del móvil y la etiqueta para
+          // lectores de pantalla se rehacen con lo que queda.
+          const chips = Array.from(c.querySelectorAll<HTMLElement>('.cal__chip:not(.cal__chip--more)'))
+            .filter((x) => !yaEmpezada(x.dataset.hasta, ahora));
+          chips.forEach((x) => {
+            // La venta del chip, con las funciones de ese espectáculo que quedan hoy: unas
+            // «últimas» de las 19:00 no pueden seguir anunciándose a las 21:00.
+            const suyas = delDia.filter((f) => f.title === x.querySelector('.cal__chip-titulo')?.textContent);
+            const venta = suyas.length && suyas.every((f) => f.venta === 'agotada') ? 'agotada'
+              : suyas.some((f) => f.venta === 'ultimas') ? 'ultimas' : null;
+            let sello = x.querySelector<HTMLElement>('.cal__chip-venta');
+            if (!sello) {
+              // Con una a la venta a las 19:00 y otra agotada a las 21:00, el chip no llevaba
+              // sello; a las 19:00 lo que queda está agotado y lo tiene que decir.
+              if (!venta) return;
+              sello = conEstiloDe(document.createElement('span'), x.querySelector('.cal__chip-titulo'));
+              sello.className = 'cal__chip-venta';
+              x.appendChild(sello);
+            }
+            if (!venta) {
+              sello.remove();
+              x.classList.remove('cal__chip--agotada', 'cal__chip--ultimas');
+            } else if (!x.classList.contains(`cal__chip--${venta}`)) {
+              x.classList.remove('cal__chip--agotada', 'cal__chip--ultimas');
+              x.classList.add(`cal__chip--${venta}`);
+              sello.textContent = venta === 'agotada' ? i18n.agotada : i18n.ultimas;
+            }
+          });
+          // Como al compilar, los que tienen aviso de venta van primero (en la casilla caben dos):
+          // un chip que pasa a «Agotada» no puede quedarse escondido detrás del «+1».
+          const peso = (x: HTMLElement) => (x.classList.contains('cal__chip--agotada') ? 0 : x.classList.contains('cal__chip--ultimas') ? 1 : 2);
+          chips.sort((a, b) => peso(a) - peso(b));
+          const mas = c.querySelector<HTMLElement>('.cal__chip--more');
+          chips.forEach((x, i) => {
+            x.classList.toggle('cal__chip--extra', i >= 2);
+            if (mas) mas.before(x);
+            else x.parentElement?.appendChild(x);
+          });
+          if (mas) {
+            mas.hidden = chips.length <= 2;
+            mas.textContent = `+${chips.length - 2}`;
+          }
+          c.style.setProperty('--d-accent', delDia[0].accent);
+          let punto = c.querySelector<HTMLElement>('.cal__venta');
+          const fuerte = chips.some((x) => x.classList.contains('cal__chip--agotada')) ? 'agotada'
+            : chips.some((x) => x.classList.contains('cal__chip--ultimas')) ? 'ultimas' : null;
+          if (!punto && fuerte) {
+            const numero = c.querySelector('.cal__num');
+            punto = conEstiloDe(document.createElement('span'), numero);
+            punto.className = 'cal__venta';
+            punto.setAttribute('aria-hidden', 'true');
+            numero?.after(punto);
+          }
+          if (punto) {
+            if (fuerte) { punto.classList.remove('cal__venta--agotada', 'cal__venta--ultimas'); punto.classList.add(`cal__venta--${fuerte}`); }
+            else punto.remove();
+          }
+          const num = c.querySelector('.cal__num')?.textContent || '';
+          const nombres = chips.map((x) => {
+            const ti = x.querySelector('.cal__chip-titulo')?.textContent || '';
+            if (x.classList.contains('cal__chip--agotada')) return conTexto(i18n.conAgotada, ti);
+            if (x.classList.contains('cal__chip--ultimas')) return conTexto(i18n.conUltimas, ti);
+            return ti;
+          });
+          c.setAttribute('aria-label', `${num}: ${nombres.join(', ')}`);
+          return;
+        }
+        c.classList.remove('has-fn', 'is-sel');
+        c.disabled = true;
+        c.removeAttribute('style');
+        c.querySelectorAll('.cal__chips, .cal__venta').forEach((x) => x.remove());
+        c.setAttribute('aria-label', c.querySelector('.cal__num')?.textContent || '');
+      });
+      const sel = document.querySelector<HTMLElement>('.cal__cell.is-sel');
+      if (sel) {
+        // Solo si han cambiado las funciones de ese día: rehacer el panel le quita el foco a
+        // quien va con el teclado por sus enlaces.
+        const claves = vivas.filter((f) => f.date === sel.dataset.date).map((f) => f.k).join(' ');
+        if (detail?.dataset.claves !== claves) renderDetail(sel.dataset.date);
+        return;
+      }
+      const primero = vivas[0];
+      if (!primero) {
+        if (detail) detail.innerHTML = '';
+        return;
+      }
+      const mes = grids.findIndex((g) => g.dataset.mes === String(primero.date).slice(0, 7));
+      if (mes >= 0) showMonth(mes);
+      const celda = document.querySelector(`.cal__cell[data-date="${primero.date}"]`);
+      if (celda) selectCell(celda);
+    });
   </script>
 </section>
 
@@ -327,6 +464,7 @@ const conVenta = (titulo: string, v: string | null) =>
     border-radius: 2px; background: var(--c);
   }
   .cal__chip--more { background: transparent; color: var(--paper-faint); padding: 2px 3px; }
+  .cal__chip--extra, .cal__chip--more[hidden] { display: none; }
   .cal__chip--more::before { display: none; }
   .cal__cell.is-sel .cal__chip { background: rgba(255, 255, 255, 0.92); color: #1a0c08; }
   /* Venta (src/lib/disponibilidad.ts): debajo del título, una tirita con «Agotada» (rojo de la

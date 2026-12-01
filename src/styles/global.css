@@ -153,6 +153,12 @@ h1, h2, h3 { font-family: var(--f-title); font-weight: 600; line-height: 1.05; m
 @media (max-width: 880px) { .site-footer__cols { grid-template-columns: 1fr 1fr; gap: 28px; } }
 @media (max-width: 520px) { .site-footer__cols { grid-template-columns: 1fr; } }
 
+/* ---------- Funciones que ya han empezado (src/lib/funciones-pasadas.ts) ----------
+   El navegador las esconde con la hora de Madrid aunque la web no se haya desplegado.
+   Con !important: muchas de estas piezas llevan su propio display (flex, grid…). */
+.funcion-pasada { display: none !important; }
+[data-desde][hidden] { display: none !important; }
+
 /* ---------- Tarjetas de espectáculo (home) ---------- */
 .shows-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 26px; }
 .show-card { position: relative; display: flex; flex-direction: column; border-radius: 8px; overflow: hidden; background: var(--ink-soft); border: 1px solid var(--line); transition: transform .35s cubic-bezier(.2,.7,.2,1), box-shadow .35s ease, border-color .35s ease; }

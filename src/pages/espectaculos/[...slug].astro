@@ -13,6 +13,7 @@ import { ventaDe, todoAgotado } from '../../lib/disponibilidad';
 import { summarize, hoyEnMadrid, mesesDe } from '../../lib/schedule';
 import type { Pase } from '../../lib/schedule';
 import { urlDeLaFuncion } from '../../lib/compra';
+import { claveFuncion, ultimaFuncion, agotadoDesde } from '../../lib/funciones-pasadas';
 import { limpiaEspacios } from '../../lib/espacios.mjs';
 import { useT, langFromPath, homePath } from '../../i18n';
 
@@ -81,6 +82,10 @@ const VISIBLES = 6;
    Los meses salen de los mismos días que la lista, así que no hay dos sitios contando. */
 const meses = sch?.periodico ? mesesDe(sch.dias, lang) : [];
 const archived = d.dates.length > 0 && !d.dates.some((x) => x.date >= today);
+// Cuándo empieza la última función. A esa hora, en el navegador, se esconden el horario, las
+// fechas y el botón de comprar, y sale «Funciones finalizadas» (src/lib/funciones-pasadas.ts),
+// lo mismo que pinta `archived` al compilar. Sin fechas, '' y no se esconde nada.
+const ultima = ultimaFuncion(d.dates) || undefined;
 // Venta por función (src/lib/disponibilidad.ts): la hora agotada no lleva a la venta, y si
 // están agotadas todas las que quedan, el botón de comprar tampoco. Se lee de la ficha
 // castellana: la catalana solo trae texto.
@@ -88,6 +93,9 @@ const venta = (date: string, time?: string) => ventaDe(show.data, date, time);
 // Cada hora enlaza a comprar ESA función cuando la ficha trae su número (src/lib/compra.ts).
 const urlDelPase = (pase: Pase) => urlDeLaFuncion(show.data.ticketUrl, show.data.qwanticEventId, pase.sessionId);
 const sinEntradas = todoAgotado(show.data, today);
+// Cuándo pasa a estar todo agotado: a esa hora, en el navegador, «Comprar entradas» cambia a
+// «Entradas agotadas» (src/lib/funciones-pasadas.ts).
+const agota = sinEntradas ? '' : agotadoDesde(show.data.dates, (s) => venta(s.date, s.time) === 'agotada');
 const textosVenta = {
   agotada: t('venta.agotada'),
   ultimas: t('venta.ultimas'),
@@ -240,7 +248,8 @@ const videoLd = (ytId || d.video) && videoUploadDate
             <p class="show__schedule show__schedule--ended">{t('show.finalizadas')}</p>
           ) : (
             <>
-              {sch?.full && <p class="show__schedule">{sch.full}</p>}
+              {ultima && <p class="show__schedule show__schedule--ended" data-desde={ultima} hidden>{t('show.finalizadas')}</p>}
+              {sch?.full && <p class="show__schedule" data-hasta={ultima}>{sch.full}</p>}
               {!sch && d.dateText && <p class="show__schedule">{d.dateText}</p>}
               {sch && (
                 <Funciones
@@ -282,7 +291,7 @@ const videoLd = (ytId || d.video) && videoUploadDate
           )}
 
           {d.promo && <p class="show__promo">🎟 {d.promo}</p>}
-          {avisoTexto && <p class="show__aviso" role="note">{avisoTexto}</p>}
+          {avisoTexto && <p class="show__aviso" role="note" data-hasta={show.data.avisoHasta ? claveFuncion(show.data.avisoHasta) : undefined}>{avisoTexto}</p>}
 
           {d.ticketAlarm ? (
             <form class="ticketalarm" name="ticketalarm" method="POST" data-netlify="true" netlify-honeypot="bot-field" action="/aviso-recibido/">
@@ -298,9 +307,12 @@ const videoLd = (ytId || d.video) && videoUploadDate
           ) : (
             <div class="show__cta">
               {!archived && d.ticketUrl && (sinEntradas ? (
-                <span class="btn btn--agotado" aria-disabled="true">{t('venta.entradasAgotadas')}</span>
+                <span class="btn btn--agotado" aria-disabled="true" data-hasta={ultima}>{t('venta.entradasAgotadas')}</span>
               ) : (
-                <a class="btn btn--accent" href={d.ticketUrl} target="_blank" rel="noopener">{t('show.comprarEntradas')}</a>
+                <>
+                  <a class="btn btn--accent" href={d.ticketUrl} target="_blank" rel="noopener" data-hasta={agota || ultima}>{t('show.comprarEntradas')}</a>
+                  {agota && <span class="btn btn--agotado" aria-disabled="true" data-desde={agota} data-hasta={ultima} hidden>{t('venta.entradasAgotadas')}</span>}
+                </>
               ))}
               <a class="btn btn--ghost" href={`${homePath(lang)}#cartelera`}>{t('show.volverCartelera')}</a>
             </div>
@@ -445,9 +457,12 @@ const videoLd = (ytId || d.video) && videoUploadDate
 
   <!-- Barra de compra fija (solo móvil): "Comprar" siempre al alcance al leer la ficha -->
   {!d.ticketAlarm && !archived && d.ticketUrl && (sinEntradas ? (
-    <span class="show__buybar show__buybar--agotado" aria-disabled="true">{t('venta.entradasAgotadas')}</span>
+    <span class="show__buybar show__buybar--agotado" aria-disabled="true" data-hasta={ultima}>{t('venta.entradasAgotadas')}</span>
   ) : (
-    <a class="show__buybar" href={d.ticketUrl} target="_blank" rel="noopener">{t('show.comprarEntradas')}</a>
+    <>
+      <a class="show__buybar" href={d.ticketUrl} target="_blank" rel="noopener" data-hasta={agota || ultima}>{t('show.comprarEntradas')}</a>
+      {agota && <span class="show__buybar show__buybar--agotado" aria-disabled="true" data-desde={agota} data-hasta={ultima} hidden>{t('venta.entradasAgotadas')}</span>}
+    </>
   ))}
 
   <!-- SEO: datos estructurados (un TheaterEvent por función) -->

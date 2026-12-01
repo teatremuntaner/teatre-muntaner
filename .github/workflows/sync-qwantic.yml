@@ -38,19 +38,40 @@ jobs:
       - name: Avisar si la traducción falló
         if: steps.catalan.outcome == 'failure'
         run: echo "::warning::La traducción al catalán falló (Apertium). Se despliega igualmente; revisar y relanzar."
+      # Cada commit a main es un despliegue de pago en Netlify. No se sube lo que no cambia la
+      # web (Carlos, 01/12/2026): que desaparezcan funciones que ya han empezado (la web las
+      # esconde sola), comillas, orden, y claves que ninguna página lee (sourceHash del catalán,
+      # estado, priceFrom, y saleStart si la venta ya estaba abierta). Lo decide
+      # scripts/merece_despliegue.py: 0 = se publica,
+      # 3 = solo ruido. Lo que no se sube no se pierde: la pasada siguiente lo recalcula desde
+      # Qwantic y sale con el primer cambio de verdad, o a las 48 horas sin publicar nada (lo que
+      # se calcula al compilar, como funciones.json, no envejece más). Si el guion fallara (otro
+      # código), se publica como antes. Los textos de src/i18n no son fichas: si cambian, se
+      # publica.
       - name: Subir cambios si los hay
         run: |
           RUTAS="src/content/espectaculos src/content/espectaculos-ca src/i18n"
-          if [ -n "$(git status --porcelain $RUTAS)" ]; then
-            git config user.name "Teatre Muntaner (bot)"
-            git config user.email "info@teatremuntaner.com"
-            git add $RUTAS
-            git commit -m "Auto-sync Qwantic: fechas y altas de shows (+ catalán)"
-            git push
-            echo "Cambios subidos -> Netlify desplegará."
-          else
+          # En su propia línea: si git fallara, el paso falla (bash -e) en vez de dar «sin cambios».
+          CAMBIOS=$(git status --porcelain $RUTAS)
+          if [ -z "$CAMBIOS" ]; then
             echo "Sin cambios; no se despliega."
+            exit 0
           fi
+          RC=0
+          python scripts/merece_despliegue.py $RUTAS || RC=$?
+          if [ "$RC" = "3" ]; then
+            echo "Solo funciones ya empezadas o formato; no se despliega."
+            exit 0
+          fi
+          git config user.name "Teatre Muntaner (bot)"
+          git config user.email "info@teatremuntaner.com"
+          git add $RUTAS
+          git commit -m "Auto-sync Qwantic: fechas y altas de shows (+ catalán)"
+          # Sin rebase a propósito (Codex, 01/12/2026): lo calculado vale para la ficha tal como
+          # estaba al empezar; si alguien guardó en el gestor mientras tanto, el push falla, como
+          # siempre, y la pasada de la hora siguiente lo recalcula sobre el main nuevo.
+          git push
+          echo "Cambios subidos -> Netlify desplegará."
 
       # La tele del escaparate ya NO se toca desde aquí (11/07/2026): los huecos
       # "automáticos" de la playlist los resuelve la propia pantalla (motor.js)
