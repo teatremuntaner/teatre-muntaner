@@ -297,7 +297,7 @@ dates:
 ventaQwantic: []
 ticketUrl: https://lamuntaner.entradas.plus/entradas/es/calendario-corta-cable-rojo
 qwanticEventId: "20529"
-priceFrom: 15.4
+priceFrom: 18.7
 saleStart: "2026-10-28T07:07"
 links:
   - label: Web oficial

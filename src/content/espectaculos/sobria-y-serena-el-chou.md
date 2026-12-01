@@ -25,7 +25,7 @@ ticketUrl: https://lamuntaner.entradas.plus/entradas/comprarEvento?idEvento=2170
 qwanticEventId: "21707"
 draft: false
 artist: Arantxa y Jazmín
-priceFrom: 14
+priceFrom: 20
 saleStart: "2026-11-03T13:27"
 venue: Teatre Muntaner · Carrer de Muntaner 4, Barcelona
 duration: 90 Minutos
