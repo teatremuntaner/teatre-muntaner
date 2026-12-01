@@ -87,7 +87,9 @@ CLAVES_SIN_EFECTO = {"sourceHash", "estado", "priceFrom"}
 # apertura), aparece donde no había o no se entiende, se publica (Codex, 01/12/2026). El
 # sincronizador no la borra nunca; si la quitara alguien, se trata como pasada.
 SALE_START = "saleStart"
-INICIO = re.compile(r"^(\d{4}-\d{2}-\d{2})(?:[T ](\d{1,2}):(\d{2})(?::\d{2})?)?$")
+# Formatos que se aceptan para `saleStart`, enteros (Qwantic manda AAAA-MM-DDTHH:MM). Lo que no
+# case con ninguno, o sea una fecha imposible (31 de noviembre, 25:90), se publica.
+FORMATOS_INICIO = ("%Y-%m-%dT%H:%M:%S", "%Y-%m-%dT%H:%M", "%Y-%m-%d %H:%M:%S", "%Y-%m-%d %H:%M", "%Y-%m-%d")
 
 # Listas de funciones: de ellas se puede quitar lo que ya ha empezado sin publicar.
 LISTAS_DE_FUNCIONES = ("dates", "ventaQwantic")
@@ -207,13 +209,23 @@ def comparar_ficha(viejo, nuevo, ahora):
     return None
 
 
+def _leer_fecha(texto, formatos):
+    """El datetime de `texto` con el primero de `formatos` que case entero; None si ninguno."""
+    for formato in formatos:
+        try:
+            return datetime.datetime.strptime(str(texto or "").strip(), formato)
+        except ValueError:
+            continue
+    return None
+
+
 def _inicio_pasado(valor, ahora):
-    """¿Es `valor` un inicio de venta (fecha, con hora o sin ella) que ya ha pasado en Madrid?"""
-    m = INICIO.match(str(valor or "").strip())
-    if not m:
-        return False
-    hora = f"{int(m.group(2)):02d}:{m.group(3)}" if m.group(2) else "00:00"
-    return f"{m.group(1)}T{hora}" <= ahora
+    """¿Es `valor` un inicio de venta (fecha, con hora o sin ella) que ya ha pasado en Madrid?
+    Con segundos: 18:00:59 todavía no ha pasado a las 18:00 (`ahora` va al minuto, así que en
+    la duda se publica). Si no se puede leer el valor o la hora de ahora, no ha pasado."""
+    inicio = _leer_fecha(valor, FORMATOS_INICIO)
+    momento = _leer_fecha(ahora, ("%Y-%m-%dT%H:%M:%S", "%Y-%m-%dT%H:%M"))
+    return inicio is not None and momento is not None and inicio <= momento
 
 
 def _comparar_funciones(clave, viejas, nuevas, ahora):

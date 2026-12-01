@@ -132,6 +132,15 @@ ok(md.comparar_ficha(con_inicio(fechas(MANANA), "2026-02-26T12:03"),
 ok(md.comparar_ficha(con_inicio(fechas(MANANA), "2026-02-26T12:03"),
                      con_inicio(fechas(MANANA), "2026-10-28T07:07:00"), AHORA) is None,
    "`saleStart` pasada con segundos: no se publica")
+ok(md.comparar_ficha(con_inicio(fechas(MANANA), "2026-02-26T12:03"),
+                     con_inicio(fechas(MANANA), "2026-11-31T12:00"), AHORA) is not None,
+   "`saleStart` en un día que no existe (31 de noviembre): se publica")
+ok(md.comparar_ficha(con_inicio(fechas(MANANA), "2026-02-26T12:03"),
+                     con_inicio(fechas(MANANA), "2026-11-30T25:90"), AHORA) is not None,
+   "`saleStart` a una hora que no existe (25:90): se publica")
+ok(md.comparar_ficha(con_inicio(fechas(MANANA), "2026-02-26T12:03"),
+                     con_inicio(fechas(MANANA), "2026-12-01T21:10:59"), AHORA) is not None,
+   "`saleStart` a las 21:10:59 cuando son las 21:10: todavía no ha pasado, se publica")
 ok(md.comparar_ficha(ficha(fechas(HOY_19, MANANA)), con_inicio(fechas(MANANA), "2026-10-28T07:07"), AHORA) is not None,
    "`saleStart` aparece donde no había: se publica")
 
