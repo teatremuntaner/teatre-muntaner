@@ -368,5 +368,21 @@ const bodyStyle =
         });
       })();
     </script>
+
+    <!-- Lo que depende de una función que ya ha empezado se esconde con la hora de Madrid,
+         aunque la web no se haya vuelto a desplegar (src/lib/funciones-pasadas.ts). -->
+    <script>
+      import { alPasarElTiempo, yaEmpezada } from '../lib/funciones-pasadas';
+      if (document.querySelector('[data-hasta], [data-desde]')) {
+        alPasarElTiempo((ahora) => {
+          document.querySelectorAll<HTMLElement>('[data-hasta]').forEach((el) => {
+            el.classList.toggle('funcion-pasada', yaEmpezada(el.dataset.hasta, ahora));
+          });
+          document.querySelectorAll<HTMLElement>('[data-desde]').forEach((el) => {
+            el.hidden = !yaEmpezada(el.dataset.desde, ahora);
+          });
+        });
+      }
+    </script>
   </body>
 </html>

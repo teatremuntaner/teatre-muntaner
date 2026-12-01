@@ -6,9 +6,10 @@ import Flag from '../components/Flag.astro';
 import Calendario from '../components/Calendario.astro';
 import PromoEtiqueta from '../components/PromoEtiqueta.astro';
 import SelloVenta from '../components/SelloVenta.astro';
-import { todoAgotado } from '../lib/disponibilidad';
+import { todoAgotado, ventaDe, type ConVenta } from '../lib/disponibilidad';
 import { summarize, hoyEnMadrid, sumaDias } from '../lib/schedule';
 import { GENRE_ORDER } from '../lib/generos';
+import { ultimaFuncion, agotadoDesde, clavesProximas } from '../lib/funciones-pasadas';
 import { useT, langFromPath } from '../i18n';
 
 import hero from '../assets/venue/platea.jpg';            // patio de butacas con cortina roja
@@ -94,6 +95,16 @@ const weekEnd = sumaDias(today, 7);
 const isThisWeek = (data: { dates: { date: string }[] }) =>
   data.dates?.some((x) => x.date >= today && x.date <= weekEnd);
 const hasThisWeek = shows.some((s) => isThisWeek(s.data));
+// Las funciones por venir de cada tarjeta, para que el navegador rehaga «Esta semana» con la
+// fecha de hoy aunque la web lleve días sin desplegarse (src/lib/funciones-pasadas.ts). El
+// botón sale si hay alguna función por venir, escondido si no hay ninguna en los siete días
+// de hoy: el navegador lo enseña cuando le toca.
+const hayProximas = shows.some((s) => s.data.dates?.some((x) => x.date >= today));
+// Cuándo pasa a estar todo agotado aunque al compilar no lo estuviera (una función con entradas
+// que empieza y detrás solo quedan agotadas): el botón de comprar cambia a «Agotado» a esa hora,
+// en el navegador (src/lib/funciones-pasadas.ts).
+const agotaDe = (d: ConVenta) =>
+  todoAgotado(d, today) ? '' : agotadoDesde(d.dates, (s) => ventaDe(d, s.date, s.time) === 'agotada');
 
 const gallery = [
   { img: hero, alt: t('home.alt.platea') },
@@ -190,11 +201,11 @@ const gallery = [
       <p class="kicker kicker--coral">{t('home.cartelera.kicker')}</p>
       <h2 class="section__title">{t('home.cartelera.titulo')}</h2>
     </header>
-    {(genreFilters.length > 1 || hasThisWeek || langFilters.length > 1) && (
+    {(genreFilters.length > 1 || hayProximas || langFilters.length > 1) && (
       <div class="genre-filter" role="group" aria-label={t('home.cartelera.filtro.aria')}>
         <button class="genre-chip is-active" data-genre="*" aria-pressed="true" type="button">{t('home.cartelera.filtro.todos')}</button>
-        {hasThisWeek && (
-          <button class="genre-chip genre-chip--week" data-genre="__week" aria-pressed="false" type="button">{t('home.cartelera.filtro.semana')}</button>
+        {hayProximas && (
+          <button class="genre-chip genre-chip--week" data-genre="__week" aria-pressed="false" type="button" hidden={!hasThisWeek}>{t('home.cartelera.filtro.semana')}</button>
         )}
         {genreFilters.map((g) => (
           <button class="genre-chip" data-genre={g} aria-pressed="false" type="button">{gLabel(g)}</button>
@@ -222,7 +233,9 @@ const gallery = [
         const genre = (d.genres.length ? d.genres : [d.category]).map(gLabel).join(' · ');
         const when = d.ticketAlarm ? t('home.card.proximamente') : (d.dates.length ? summarize(d.dates, lang).card : (d.dateText ?? t('home.card.consultar')));
         return (
-          <article class="show-card reveal" style={`--card-accent:${d.accent};--card-ink:${d.accentInk}`} data-genres={cardGenres.join('|')} data-week={isThisWeek(d) ? '1' : '0'} data-lang={d.lang ?? ''}>
+          <article class="show-card reveal" style={`--card-accent:${d.accent};--card-ink:${d.accentInk}`} data-genres={cardGenres.join('|')} data-week={isThisWeek(d) ? '1' : '0'} data-lang={d.lang ?? ''}
+                   data-semana={clavesProximas(show.data.dates, today)}
+                   data-hasta={ultimaFuncion(d.dates) || undefined}>
             <a class="show-card__main" href={d.externalUrl ?? `${rutaBase}espectaculos/${show.id}/`}>
               <div class="show-card__bar"></div>
               <div class="show-card__img">
@@ -249,7 +262,10 @@ const gallery = [
               ) : d.ticketUrl && (todoAgotado(show.data, today) ? (
                 <span class="show-card__buy show-card__buy--agotado" aria-disabled="true">{t('venta.agotado')}</span>
               ) : (
-                <a class="show-card__buy" href={d.ticketUrl} target="_blank" rel="noopener">{t('home.card.comprar')}</a>
+                <>
+                  <a class="show-card__buy" href={d.ticketUrl} target="_blank" rel="noopener" data-hasta={agotaDe(show.data) || undefined}>{t('home.card.comprar')}</a>
+                  {agotaDe(show.data) && <span class="show-card__buy show-card__buy--agotado" aria-disabled="true" data-desde={agotaDe(show.data)} hidden>{t('venta.agotado')}</span>}
+                </>
               ))}
             </div>
           </article>
@@ -260,6 +276,7 @@ const gallery = [
     <script>
       // Dos dimensiones que se combinan: qué (Todos/Esta semana/género, excluyente)
       // e idioma (opcional; se quita pulsándolo otra vez).
+      import { alPasarElTiempo, yaEmpezada, sumaDiasIso } from '../lib/funciones-pasadas';
       const chips = document.querySelectorAll('.genre-filter .genre-chip');
       const cards = Array.from(document.querySelectorAll('#cartelera .show-card'));
       let genre = '*';
@@ -292,10 +309,52 @@ const gallery = [
           apply();
         }),
       );
+
+      // La tarjeta de un espectáculo cuya última función ya ha empezado se esconde sola
+      // (data-hasta, src/lib/funciones-pasadas.ts), como hace `isArchived` al compilar. Un
+      // filtro que se queda sin tarjetas tampoco se enseña; si era el elegido, se quita.
+      alPasarElTiempo((ahora) => {
+        // «Esta semana» con la fecha de hoy: alguna función que todavía no ha empezado de aquí
+        // a siete días. Si el filtro está elegido, se vuelve a aplicar.
+        const fin = sumaDiasIso(ahora.slice(0, 10), 7);
+        let cambia = false;
+        cards.forEach((card) => {
+          const c = card as HTMLElement;
+          if (c.dataset.semana === undefined) return;
+          const semana = c.dataset.semana.split(' ').some((k) => k && !yaEmpezada(k, ahora) && k.slice(0, 10) <= fin) ? '1' : '0';
+          if (c.dataset.week !== semana) { c.dataset.week = semana; if (genre === '__week') cambia = true; }
+        });
+        const vivas = cards.filter((card) => !yaEmpezada((card as HTMLElement).dataset.hasta, ahora));
+        chips.forEach((chip) => {
+          const g = chip.getAttribute('data-genre') ?? '*';
+          if (g === '*') return;
+          const hay = vivas.some((card) =>
+            g.startsWith('__lang:') ? card.getAttribute('data-lang') === g.slice(7)
+            : g === '__week' ? card.getAttribute('data-week') === '1'
+            : (card.getAttribute('data-genres') || '').split('|').includes(g));
+          (chip as HTMLElement).hidden = !hay;
+          if (!hay && g === genre) { genre = '*'; cambia = true; }
+          if (!hay && g.startsWith('__lang:') && lang === g.slice(7)) { lang = null; cambia = true; }
+        });
+        // Los dos filtros juntos tampoco pueden dejar la cartelera vacía al caducar un pase: se
+        // quita el de «qué» y se conserva el idioma (Codex, 01/12/2026).
+        const okQue = (card: Element) => genre === '*'
+          || (genre === '__week' ? card.getAttribute('data-week') === '1' : (card.getAttribute('data-genres') || '').split('|').includes(genre));
+        const okIdioma = (card: Element) => !lang || card.getAttribute('data-lang') === lang;
+        if (genre !== '*' && lang && !vivas.some((card) => okQue(card) && okIdioma(card))) { genre = '*'; cambia = true; }
+        // Si solo queda «Todos», la barra de filtros sobra; sin idiomas, su rótulo tampoco.
+        const todas = Array.from(chips) as HTMLElement[];
+        const barra = todas[0]?.closest<HTMLElement>('.genre-filter');
+        if (barra) barra.hidden = todas.every((c) => c.hidden || c.getAttribute('data-genre') === '*');
+        const rotulo = barra?.querySelector<HTMLElement>('.genre-filter__langlabel');
+        if (rotulo) rotulo.hidden = todas.every((c) => c.hidden || !(c.getAttribute('data-genre') ?? '').startsWith('__lang:'));
+        if (cambia) apply();
+      });
     </script>
 
     <style>
       .genre-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 30px; }
+      .genre-chip[hidden], .genre-filter[hidden], .genre-filter__langlabel[hidden] { display: none; }
       .genre-filter__langlabel { font-family: var(--f-display); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--paper-faint); margin-left: 8px; }
       .genre-chip--lang { display: inline-flex; align-items: center; gap: 8px; border-color: var(--c-gold); background: color-mix(in srgb, var(--c-gold) 22%, #fff); color: var(--c-wine); font-weight: 700; }
       .genre-chip--lang:hover { border-color: var(--c-gold); background: color-mix(in srgb, var(--c-gold) 38%, #fff); }

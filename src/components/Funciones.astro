@@ -16,6 +16,7 @@
 // el formato de compra directa es cosa de la taquilla, no de esta plantilla.
 import type { DiaConFuncion, Pase } from '../lib/schedule';
 import type { Venta } from '../lib/disponibilidad';
+import { claveFuncion, ultimaFuncion } from '../lib/funciones-pasadas';
 
 interface Props {
   dias: DiaConFuncion[];
@@ -71,27 +72,34 @@ const enlace = (pase: Pase) => urlDelPase?.(pase) ?? ticketUrl;
  * 29/08/2026: el calendario SUSTITUYE a la lista, no convive con ella. Con las dos cosas, la
  * misma función aparecería dos veces en la misma página. */
 const hayCalendario = conCalendario;
+
+/* LAS QUE YA HAN EMPEZADO SE ESCONDEN EN EL NAVEGADOR (src/lib/funciones-pasadas.ts): cada
+ * hora lleva `data-hasta` con su fecha y hora, cada día el de su última hora y el bloque entero
+ * el de la última función. Al esconderse días de arriba, el guion de abajo sube los siguientes
+ * del desplegable para que sigan viéndose `visibles`. */
+const claveDia = (dia: DiaConFuncion) => ultimaFuncion(dia.pases.map((p) => ({ date: dia.date, time: p.time })));
+const ultima = ultimaFuncion(dias.flatMap((dia) => dia.pases.map((p) => ({ date: dia.date, time: p.time }))));
 ---
 
 {dias.length > 0 && (
-  <div class="funciones">
+  <div class="funciones" data-hasta={ultima} data-visibles={visibles}>
     <p class="funciones__rotulo">{rotulo}</p>
     <ul class="funciones__lista">
       {primeros.map((dia) => (
-        <li class="funcion">
+        <li class="funcion" data-hasta={claveDia(dia)}>
           <time class="funcion__dia" datetime={dia.date}>
             <span class="funcion__dow">{dia.dow}</span>{` ${dia.dayMonth}`}
           </time>
           <span class="funcion__horas">
             {conHora(dia).map((pase) => (
               venta(dia.date, pase.time) === 'agotada'
-                ? <span class="hora hora--agotada">
+                ? <span class="hora hora--agotada" data-hasta={claveFuncion(dia.date, pase.time)}>
                     <s class="hora__tachada">{pase.time}</s><span class="hora__sello">{textosVenta.agotada}</span>
                   </span>
                 : enlace(pase)
-                ? <a class:list={['hora', { 'hora--ultimas': venta(dia.date, pase.time) === 'ultimas' }]} href={enlace(pase)} target="_blank" rel="noopener"
+                ? <a class:list={['hora', { 'hora--ultimas': venta(dia.date, pase.time) === 'ultimas' }]} href={enlace(pase)} target="_blank" rel="noopener" data-hasta={claveFuncion(dia.date, pase.time)}
                      aria-label={venta(dia.date, pase.time) === 'ultimas' ? textosVenta.conUltimas(etiquetaCompra(dia.dow, dia.dayMonth, pase.time)) : etiquetaCompra(dia.dow, dia.dayMonth, pase.time)}>{pase.time}{venta(dia.date, pase.time) === 'ultimas' && <span class="hora__ultimas">{textosVenta.ultimas}</span>}</a>
-                : <span class="hora hora--sin-venta">{pase.time}</span>
+                : <span class="hora hora--sin-venta" data-hasta={claveFuncion(dia.date, pase.time)}>{pase.time}</span>
             ))}
           </span>
         </li>
@@ -107,23 +115,23 @@ const hayCalendario = conCalendario;
       </details>
     ) : resto.length > 0 && (
       <details class="funciones__mas">
-        <summary>{verTodas(dias.length)}</summary>
+        <summary data-total={dias.length}>{verTodas(dias.length)}</summary>
         <ul class="funciones__lista">
           {resto.map((dia) => (
-            <li class="funcion">
+            <li class="funcion" data-hasta={claveDia(dia)}>
               <time class="funcion__dia" datetime={dia.date}>
                 <span class="funcion__dow">{dia.dow}</span>{` ${dia.dayMonth}`}
               </time>
               <span class="funcion__horas">
                 {conHora(dia).map((pase) => (
                   venta(dia.date, pase.time) === 'agotada'
-                    ? <span class="hora hora--agotada">
+                    ? <span class="hora hora--agotada" data-hasta={claveFuncion(dia.date, pase.time)}>
                         <s class="hora__tachada">{pase.time}</s><span class="hora__sello">{textosVenta.agotada}</span>
                       </span>
                     : enlace(pase)
-                    ? <a class:list={['hora', { 'hora--ultimas': venta(dia.date, pase.time) === 'ultimas' }]} href={enlace(pase)} target="_blank" rel="noopener"
+                    ? <a class:list={['hora', { 'hora--ultimas': venta(dia.date, pase.time) === 'ultimas' }]} href={enlace(pase)} target="_blank" rel="noopener" data-hasta={claveFuncion(dia.date, pase.time)}
                          aria-label={venta(dia.date, pase.time) === 'ultimas' ? textosVenta.conUltimas(etiquetaCompra(dia.dow, dia.dayMonth, pase.time)) : etiquetaCompra(dia.dow, dia.dayMonth, pase.time)}>{pase.time}{venta(dia.date, pase.time) === 'ultimas' && <span class="hora__ultimas">{textosVenta.ultimas}</span>}</a>
-                    : <span class="hora hora--sin-venta">{pase.time}</span>
+                    : <span class="hora hora--sin-venta" data-hasta={claveFuncion(dia.date, pase.time)}>{pase.time}</span>
                 ))}
               </span>
             </li>
@@ -134,8 +142,47 @@ const hayCalendario = conCalendario;
   </div>
 )}
 
+<script>
+  // Cuando se esconden días de arriba porque ya han pasado (data-hasta, BaseLayout), suben los
+  // siguientes del desplegable para que se sigan viendo `visibles`; el desplegable dice cuántas
+  // fechas quedan y desaparece si se queda vacío. En los espectáculos con calendario no hay
+  // lista que subir: si arriba no queda ningún día, se abre el calendario.
+  import { alPasarElTiempo, yaEmpezada } from '../lib/funciones-pasadas';
+  const bloques = Array.from(document.querySelectorAll<HTMLElement>('.funciones[data-visibles]'));
+  if (bloques.length) {
+    alPasarElTiempo((ahora) => {
+      bloques.forEach((bloque) => {
+        const visibles = Number(bloque.dataset.visibles) || 6;
+        const arriba = bloque.querySelector<HTMLElement>(':scope > .funciones__lista');
+        const mas = bloque.querySelector<HTMLDetailsElement>(':scope > .funciones__mas');
+        const abajo = mas?.querySelector<HTMLElement>(':scope > .funciones__lista') ?? null;
+        if (!arriba) return;
+        const vivos = (ul: HTMLElement | null) =>
+          ul ? Array.from(ul.children).filter((li) => !yaEmpezada((li as HTMLElement).dataset.hasta, ahora)) : [];
+        let quedan = vivos(abajo);
+        while (vivos(arriba).length < visibles && quedan.length) {
+          arriba.append(quedan[0]);
+          quedan = vivos(abajo);
+        }
+        if (mas && abajo) {
+          mas.hidden = quedan.length === 0;
+          const resumen = mas.querySelector<HTMLElement>('summary[data-total]');
+          const total = vivos(arriba).length + quedan.length;
+          if (resumen && resumen.dataset.total) {
+            resumen.textContent = (resumen.textContent ?? '').replace(resumen.dataset.total, String(total));
+            resumen.dataset.total = String(total);
+          }
+        } else if (mas && !vivos(arriba).length) {
+          mas.open = true;
+        }
+      });
+    });
+  }
+</script>
+
 <style>
   .funciones { margin-top: 22px; max-width: 420px; }
+  .funciones__mas[hidden] { display: none; }
   .funciones__rotulo {
     font-family: var(--f-display); font-size: 12px; letter-spacing: 0.16em;
     text-transform: uppercase; color: var(--paper-faint); margin: 0 0 10px;

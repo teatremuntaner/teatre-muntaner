@@ -19,7 +19,8 @@ import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PromoEtiqueta from '../components/PromoEtiqueta.astro';
 import SelloVenta from '../components/SelloVenta.astro';
-import { todoAgotado } from '../lib/disponibilidad';
+import { ultimaFuncion, agotadoDesde } from '../lib/funciones-pasadas';
+import { todoAgotado, ventaDe, type ConVenta } from '../lib/disponibilidad';
 import { summarize, hoyEnMadrid } from '../lib/schedule';
 import { estadoPromo, fechaCorta, type Campana } from '../lib/promo';
 import { useT, langFromPath, localePath } from '../i18n';
@@ -52,6 +53,11 @@ const shows = (
     (b.data.priority ?? 0) - (a.data.priority ?? 0) ||
     nextDate(a.data).localeCompare(nextDate(b.data)),
 );
+// Cuándo pasa a estar todo agotado aunque al compilar no lo estuviera (una función con entradas
+// que empieza y detrás solo quedan agotadas): el botón de comprar cambia a «Agotado» a esa hora,
+// en el navegador (src/lib/funciones-pasadas.ts).
+const agotaDe = (d: ConVenta) =>
+  todoAgotado(d, today) ? '' : agotadoDesde(d.dates, (s) => ventaDe(d, s.date, s.time) === 'agotada');
 const visibles = shows.filter((s) => estadoPromo(s.data.promoCampana, today) === 'activa').length;
 
 // En catalán, el texto de la ficha que genera scripts/translate_ca.py (como en la portada);
@@ -94,6 +100,7 @@ const usar = <T,>(v: T | undefined, alt: T | undefined) => (v !== undefined && v
               style={`--card-accent:${d.accent};--card-ink:${d.accentInk}`}
               data-promo-desde={p.desde}
               data-promo-hasta={p.hasta}
+              data-hasta={ultimaFuncion(d.dates) || undefined}
               hidden={estadoPromo(p, today) === 'futura'}
             >
               <a class="show-card__main" href={ficha}>
@@ -122,7 +129,10 @@ const usar = <T,>(v: T | undefined, alt: T | undefined) => (v !== undefined && v
                 ) : d.ticketUrl && (todoAgotado(d, today) ? (
                   <span class="show-card__buy show-card__buy--agotado" aria-disabled="true">{t('venta.agotado')}</span>
                 ) : (
-                  <a class="show-card__buy" href={d.ticketUrl} target="_blank" rel="noopener">{t('home.card.comprar')}</a>
+                  <>
+                    <a class="show-card__buy" href={d.ticketUrl} target="_blank" rel="noopener" data-hasta={agotaDe(d) || undefined}>{t('home.card.comprar')}</a>
+                    {agotaDe(d) && <span class="show-card__buy show-card__buy--agotado" aria-disabled="true" data-desde={agotaDe(d)} hidden>{t('venta.agotado')}</span>}
+                  </>
                 ))}
               </div>
             </article>
@@ -140,12 +150,15 @@ const usar = <T,>(v: T | undefined, alt: T | undefined) => (v !== undefined && v
 
 <script>
   // Cada tarjeta se enseña solo entre sus fechas de compra, con la fecha de hoy en Madrid,
-  // aunque la web no se haya recompilado. Si no queda ninguna, el aviso de vacío.
+  // aunque la web no se haya recompilado. Si no queda ninguna, el aviso de vacío. La de un
+  // espectáculo cuya última función ya ha empezado tampoco cuenta (src/lib/funciones-pasadas.ts).
+  import { ahoraEnMadrid, yaEmpezada } from '../lib/funciones-pasadas';
   const revisa = () => {
     const hoy = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(new Date());
+    const ahora = ahoraEnMadrid();
     let quedan = 0;
     document.querySelectorAll<HTMLElement>('.bf-card').forEach((el) => {
-      const ok = (el.dataset.promoDesde ?? '') <= hoy && hoy <= (el.dataset.promoHasta ?? '');
+      const ok = (el.dataset.promoDesde ?? '') <= hoy && hoy <= (el.dataset.promoHasta ?? '') && !yaEmpezada(el.dataset.hasta, ahora);
       el.hidden = !ok;
       if (ok) quedan++;
     });

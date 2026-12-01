@@ -15,9 +15,10 @@
  *    la hora tachada de la ficha y en el calendario.
  * La regla está en selloCartel (src/lib/disponibilidad.ts), con Qwantic y lo puesto a mano.
  */
-import { selloCartel, fechaCorta, type ConVenta } from '../lib/disponibilidad';
+import { selloCartel, fechaCorta, ventaDe, type ConVenta } from '../lib/disponibilidad';
 import type { Session } from '../lib/schedule';
 import { useT, type Lang } from '../i18n';
+import { ultimaFuncion, agotadoDesde, claveFuncion } from '../lib/funciones-pasadas';
 
 interface Props {
   show: ConVenta;
@@ -28,23 +29,43 @@ interface Props {
 const { show, hoy, lang = 'es', grande = false } = Astro.props;
 const t = useT(lang);
 const { estado, funciones } = selloCartel(show, hoy);
+// El sello habla de unas funciones concretas: cuando empieza la última de ellas, se esconde
+// (src/lib/funciones-pasadas.ts), aunque la web no se haya vuelto a desplegar.
+const hasta = ultimaFuncion(funciones) || undefined;
+// Y si a una hora solo van a quedar funciones agotadas, a esa hora sale el sello de «Agotado».
+const agota = estado === 'agotada' ? '' : agotadoDesde(show.dates, (s) => ventaDe(show, s.date, s.time) === 'agotada');
 // En el sello caben dos fechas; con más, se dice cuántas.
 const fechas = (l: Session[]) =>
   l.length <= 2 ? l.map((s) => fechaCorta(s, lang)) : [t('venta.nFunciones', { n: l.length })];
+// «Últimas entradas» lleva un tramo por función: el tramo i dice las fechas que quedan desde que
+// empieza la función i-1 hasta que empieza la i (data-desde / data-hasta). Así, al empezar una,
+// su fecha sale del sello y «N funciones» baja, sin desplegar (Codex, 01/12/2026).
+const k = (s: Session) => claveFuncion(s.date, s.time);
 ---
 {estado === 'agotada' ? (
-  <span class:list={['sello-venta', 'sello-venta--todo', { 'sello-venta--grande': grande }]}>
+  <span class:list={['sello-venta', 'sello-venta--todo', { 'sello-venta--grande': grande }]} data-hasta={hasta}>
     <span class="sello-venta__rotulo">{t('venta.agotado')}</span>
     <span class="sello-venta__fecha">{t('venta.noQuedan')}</span>
   </span>
 ) : estado === 'ultimas' ? (
-  <span class:list={['sello-venta', 'sello-venta--ultimas', { 'sello-venta--grande': grande }]}>
+  <span class:list={['sello-venta', 'sello-venta--ultimas', { 'sello-venta--grande': grande }]} data-hasta={hasta}>
     <span class="sello-venta__rotulo">{t('venta.ultimasEntradas')}</span>
-    {fechas(funciones).map((f) => <span class="sello-venta__fecha">{f}</span>)}
+    {funciones.map((s, i) => (
+      <span class="sello-venta__tramo" data-desde={i > 0 ? k(funciones[i - 1]) : undefined} data-hasta={k(s)} hidden={i > 0}>
+        {fechas(funciones.slice(i)).map((f) => <span class="sello-venta__fecha">{f}</span>)}
+      </span>
+    ))}
   </span>
 ) : null}
+{agota && (
+  <span class:list={['sello-venta', 'sello-venta--todo', { 'sello-venta--grande': grande }]} data-desde={agota} data-hasta={ultimaFuncion(show.dates)} hidden>
+    <span class="sello-venta__rotulo">{t('venta.agotado')}</span>
+    <span class="sello-venta__fecha">{t('venta.noQuedan')}</span>
+  </span>
+)}
 
 <style is:global>
+  .sello-venta__tramo { display: contents; }
   /* Un sello de taquilla: rojo de la casa sobre crema, con doble filete, algo girado. El
      fondo crema casi opaco hace que se lea sobre cualquier cartel, también los rojos. */
   .sello-venta {
