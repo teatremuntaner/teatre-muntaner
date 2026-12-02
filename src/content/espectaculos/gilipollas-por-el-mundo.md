@@ -26,6 +26,9 @@ duration: 60´
 price: Desde 18 €
 draft: false
 ventaQwantic:
+  - date: "2026-12-04"
+    time: "22:30"
+    estado: "ultimas"
   - date: "2026-12-05"
     time: "21:00"
     estado: "ultimas"
