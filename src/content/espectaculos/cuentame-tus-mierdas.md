@@ -9,14 +9,14 @@ poster: ./cuentame-tus-mierdas.jpg
 accent: "#be6077"
 accentInk: "#ffffff"
 dates:
-  - date: 2027-02-13
-    time: 23:00
+  - date: "2027-02-13"
+    time: "23:00"
     session: "462690"
 ventaQwantic: []
 ticketUrl: https://lamuntaner.entradas.plus/entradas/comprarEvento?idEvento=22460
 qwanticEventId: "22460"
 priceFrom: 18
-saleStart: 2026-12-02T23:35
+saleStart: "2026-12-02T23:35"
 venue: Teatre Muntaner · Carrer de Muntaner 4, Barcelona
 duration: 75 min
 price: Desde 19,40 €

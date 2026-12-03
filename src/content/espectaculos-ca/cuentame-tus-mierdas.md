@@ -3,12 +3,13 @@
 # Lo produce scripts/translate_ca.py a partir de la ficha en castellano.
 # Cualquier cambio manual se pierde en la siguiente sincronizacion.
 category: Espectacle
-price: Des de 18 €
+duration: 75 min
+price: Des de 19,40 €
 genres:
 - Humor
 - Monòleg
 - Improvisació
-sourceHash: 00c275dd5b2781a0
+sourceHash: 241b1b4461e97126
 generated: true
 ---
 
