@@ -1,22 +1,25 @@
 ---
-title: "EL PROFESOR"
-category: "Espectáculo"
-genres: ["Humor", "Música"]
-poster: "./el-profesor.jpg"
+title: EL PROFESOR
+category: Espectáculo
+genres:
+  - Humor
+  - Música
+poster: ./el-profesor.jpg
 accent: "#4557d9"
 accentInk: "#ffffff"
 dates:
-  - date: "2027-01-17"
-    time: "12:30"
+  - date: 2027-01-17
+    time: 12:30
     session: "462959"
 ventaQwantic: []
-ticketUrl: "https://lamuntaner.entradas.plus/entradas/comprarEvento?idEvento=22509"
+ticketUrl: https://lamuntaner.entradas.plus/entradas/comprarEvento?idEvento=22509
 qwanticEventId: "22509"
 priceFrom: 18
-saleStart: "2026-12-04T08:43"
-price: "Desde 18 €"
-venue: "Teatre Muntaner · Carrer de Muntaner 4, Barcelona"
-draft: true
+saleStart: 2026-12-04T08:43
+venue: Teatre Muntaner · Carrer de Muntaner 4, Barcelona
+duration: 70 minutos (sin descanso)
+price: Desde 18 €
+draft: false
 ---
 
 Sinopsis:
