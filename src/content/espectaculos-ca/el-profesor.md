@@ -3,11 +3,12 @@
 # Lo produce scripts/translate_ca.py a partir de la ficha en castellano.
 # Cualquier cambio manual se pierde en la siguiente sincronizacion.
 category: Espectacle
+duration: 70 minuts (sense descans)
 price: Des de 18 €
 genres:
 - Humor
 - Música
-sourceHash: 461b6dabf88cb1e6
+sourceHash: ff14555068e8d0f9
 generated: true
 ---
 
