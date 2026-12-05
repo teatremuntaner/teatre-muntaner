@@ -11,9 +11,6 @@ poster: ./gilipollas-por-el-mundo.jpg
 accent: "#d39c90"
 accentInk: "#0c0a0f"
 dates:
-  - date: "2026-12-04"
-    time: "22:30"
-    session: "453788"
   - date: "2026-12-05"
     time: "21:00"
     session: "453789"
@@ -26,9 +23,6 @@ duration: 60´
 price: Desde 18 €
 draft: false
 ventaQwantic:
-  - date: "2026-12-04"
-    time: "22:30"
-    estado: "ultimas"
   - date: "2026-12-05"
     time: "21:00"
     estado: "ultimas"
