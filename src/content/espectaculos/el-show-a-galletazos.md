@@ -26,6 +26,7 @@ qwanticEventId: "22183"
 priceFrom: 15.3
 saleStart: "2026-11-27T09:58"
 youtube: https://www.youtube.com/watch?v=JbklFslQgag
+youtubeUploadDate: "2026-10-14T04:02:11-07:00"
 links:
   - url: https://www.instagram.com/ismaelgalletero/
     label: Instagram

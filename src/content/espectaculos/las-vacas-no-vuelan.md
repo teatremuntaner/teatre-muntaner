@@ -22,6 +22,7 @@ qwanticEventId: "22138"
 priceFrom: 20
 saleStart: "2026-11-11T08:46"
 youtube: https://www.youtube.com/watch?v=d4NKIxURrZA
+youtubeUploadDate: "2026-11-04T10:43:09-08:00"
 links:
   - label: Inatagram
     url: https://www.instagram.com/comiconteatre?stkn=MWM3ZHg0OTE0eHh6Zg%3D%3D
