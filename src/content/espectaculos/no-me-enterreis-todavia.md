@@ -33,3 +33,5 @@ Sus hijos no tienen tiempo para subir a verla pero para vaciarle el congelador e
 Se ruega puntualidad. Para llegar tarde ya tiene a sus hijos.
 
 Espectáculo recomendado para mayores de 14 años.
+
+El personaje será interpretado por una actriz.
