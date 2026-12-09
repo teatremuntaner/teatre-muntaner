@@ -7,7 +7,7 @@ price: Des de 18 €
 genres:
 - Humor
 - Familiar
-sourceHash: 19568150b5bf6f74
+sourceHash: cb3ddee50c7f614d
 generated: true
 ---
 
@@ -22,3 +22,5 @@ Els seus fills no tenen temps per a pujar a veure-la però per a buidar-li el co
 Es prega puntualitat. Per a arribar tard ja té als seus fills.
 
 Espectacle recomanat per a majors de 14 anys.
+
+El personatge serà interpretat per una actriu.
