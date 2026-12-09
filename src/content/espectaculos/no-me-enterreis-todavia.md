@@ -1,22 +1,25 @@
 ---
-title: "No me enterréis todavía"
-category: "Espectáculo"
-genres: ["Humor", "Familiar"]
-poster: "./no-me-enterreis-todavia.jpg"
+title: No me enterréis todavía
+category: Espectáculo
+genres:
+  - Humor
+  - Familiar
+poster: ./no-me-enterreis-todavia.jpg
 accent: "#f2a52c"
 accentInk: "#0c0a0f"
 dates:
-  - date: "2027-02-28"
-    time: "12:30"
+  - date: 2027-02-28
+    time: 12:30
     session: "463363"
 ventaQwantic: []
-ticketUrl: "https://lamuntaner.entradas.plus/entradas/comprarEvento?idEvento=22530"
+ticketUrl: https://lamuntaner.entradas.plus/entradas/comprarEvento?idEvento=22530
 qwanticEventId: "22530"
 priceFrom: 18
-saleStart: "2026-12-09T09:22"
-price: "Desde 18 €"
-venue: "Teatre Muntaner · Carrer de Muntaner 4, Barcelona"
-draft: true
+saleStart: 2026-12-09T09:22
+venue: Teatre Muntaner · Carrer de Muntaner 4, Barcelona
+price: Desde 18 €
+unlisted: true
+draft: false
 ---
 
 La Iaia Visenta sigue viva. De momento, y por joder.
