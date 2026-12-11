@@ -150,6 +150,16 @@ h1, h2, h3 { font-family: var(--f-title); font-weight: 600; line-height: 1.05; m
 .site-footer--damask .site-footer__cols a { color: rgba(255,255,255,0.85); }
 .site-footer--damask .site-footer__cols a:hover { color: #fff; }
 .site-footer--damask .site-footer__legal { color: rgba(255,255,255,0.72); border-top-color: rgba(255,255,255,0.2); text-shadow: none; }
+/* Franja "Amb el suport de" (subvencion ICEC/ICUB/INAEM). Fondo negro: es el fondo
+   para el que estan hechas las versiones oficiales que se usan (ICEC "fons negre"). */
+.site-footer__suport { margin: 28px 0 -28px; background: #000; padding: 18px 20px 22px; text-align: center; text-shadow: none; }
+.site-footer__suport-label { font-size: 12px; letter-spacing: 0.08em; color: rgba(255,255,255,0.75); margin: 0 0 12px; }
+.site-footer__suport-logos { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 18px 44px; }
+.site-footer__suport-logos li { display: flex; align-items: center; padding: 6px 0; }
+.site-footer__suport-logos img { display: block; width: auto; max-width: 100%; object-fit: contain; }
+.site-footer__suport-logos .suport-icec { height: 38px; }
+.site-footer__suport-logos .suport-ajbcn { height: 48px; margin: -6px 0; }
+.site-footer__suport-logos .suport-inaem { height: 40px; }
 @media (max-width: 880px) { .site-footer__cols { grid-template-columns: 1fr 1fr; gap: 28px; } }
 @media (max-width: 520px) { .site-footer__cols { grid-template-columns: 1fr; } }
 
