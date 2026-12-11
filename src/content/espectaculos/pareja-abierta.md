@@ -33,7 +33,10 @@ cast:
     role: Actor
     photo: rafa-alarcón-teatro-sofia.zmu9przz_1lcc48.webp
 draft: false
-ventaQwantic: []
+ventaQwantic:
+  - date: "2026-12-19"
+    time: "23:00"
+    estado: "ultimas"
 ---
 
 Con Rafa Alarcón y Marta Chiner
