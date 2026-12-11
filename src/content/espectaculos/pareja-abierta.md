@@ -32,7 +32,7 @@ cast:
     name: Rafa Alarcón
     role: Actor
     photo: rafa-alarcón-teatro-sofia.zmu9przz_1lcc48.webp
-draft: false
+draft: true
 ventaQwantic:
   - date: "2026-12-19"
     time: "23:00"
