@@ -11,9 +11,6 @@ ratings: []
 accent: "#c4b05a"
 accentInk: "#0c0a0f"
 dates:
-  - date: "2026-12-11"
-    time: "22:30"
-    session: "460865"
   - date: "2026-12-18"
     time: "22:30"
     session: "460866"

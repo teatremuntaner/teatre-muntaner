@@ -63,6 +63,9 @@ ventaQwantic:
   - date: "2026-12-19"
     time: "21:00"
     estado: "ultimas"
+  - date: "2026-12-20"
+    time: "12:30"
+    estado: "ultimas"
 ---
 
 «Conversaciones con mi mente» es un show de humor sobre la salud mental, pero que va muy en serio. Joaquín Caserza invita al público a explorar, de manera divertida, lo que ocurre dentro de su cabeza, teniendo conversaciones con su mente, su ansiedad, su miedo, su cuerpo y otros personajes que cobrarán vida en el escenario. A través de estas interacciones cómicas y cercanas, el show no solo te sacará una risa, sino que también te acompañará a casa con una reflexión profunda sobre tu propia relación con tu mente”.
