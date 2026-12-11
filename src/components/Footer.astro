@@ -50,4 +50,16 @@ const footerBg = `linear-gradient(rgba(22,7,5,0.62), rgba(32,10,8,0.66)), url(${
     </div>
     <p class="site-footer__legal">© {year} La Muntaner Teatre, S.L. · Carrer de Muntaner 4, 08011 Barcelona · CIF B55438550 · info@teatremuntaner.com</p>
   </div>
+  <!-- Logos de la subvencion «Rehabilitacio i dotacio d'equipament de teatres de
+       Barcelona, 2025» (base 17.g): ICEC + Generalitat, ICUB (Ajuntament) e INAEM.
+       Archivos oficiales sin modificar, en su version para fondo oscuro; la leyenda
+       va en catalan en las dos lenguas (manual ICEC, nov. 2025, «Suport i collaboracio»). -->
+  <div class="site-footer__suport">
+    <p class="site-footer__suport-label" lang="ca">Amb el suport de</p>
+    <ul class="site-footer__suport-logos">
+      <li><img class="suport-icec" src={`${import.meta.env.BASE_URL}suport/icec-generalitat-fons-negre.svg`} alt="Institut Català de les Empreses Culturals. Generalitat de Catalunya" width="351" height="38" loading="lazy" decoding="async" /></li>
+      <li><img class="suport-ajbcn" src={`${import.meta.env.BASE_URL}suport/ajuntament-barcelona-blanc.svg`} alt="Ajuntament de Barcelona. Institut de Cultura de Barcelona" width="188" height="48" loading="lazy" decoding="async" /></li>
+      <li><img class="suport-inaem" src={`${import.meta.env.BASE_URL}suport/inaem-ministerio-cultura-color.png`} alt="Gobierno de España. Ministerio de Cultura. INAEM, Instituto Nacional de las Artes Escénicas y de la Música" width="228" height="40" loading="lazy" decoding="async" /></li>
+    </ul>
+  </div>
 </footer>
