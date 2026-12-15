@@ -16,9 +16,6 @@ kitClave: a2fa17cdf92f93666cf9961acfc948e8
 accent: "#8f60be"
 accentInk: "#ffffff"
 dates:
-  - date: "2026-12-12"
-    time: "21:00"
-    session: "459816"
   - date: "2026-12-26"
     time: "21:00"
     session: "459817"
