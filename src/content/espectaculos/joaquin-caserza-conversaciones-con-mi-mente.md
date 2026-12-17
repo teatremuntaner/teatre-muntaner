@@ -62,7 +62,7 @@ cast:
 ventaQwantic:
   - date: "2026-12-19"
     time: "21:00"
-    estado: "ultimas"
+    estado: "agotada"
   - date: "2026-12-20"
     time: "12:30"
     estado: "ultimas"
