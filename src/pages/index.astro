@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import { Image } from 'astro:assets';
+import BuscaCartelera from '../components/BuscaCartelera.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Flag from '../components/Flag.astro';
 import Calendario from '../components/Calendario.astro';
@@ -199,6 +200,7 @@ const gallery = [
   <section class="wrap section" id="cartelera">
     <header class="section__head reveal">
       <p class="kicker kicker--coral">{t('home.cartelera.kicker')}</p>
+      <BuscaCartelera ca={lang === 'ca'} />
       <h2 class="section__title">{t('home.cartelera.titulo')}</h2>
     </header>
     {(genreFilters.length > 1 || hayProximas || langFilters.length > 1) && (
@@ -227,6 +229,7 @@ const gallery = [
         <span class="genre-filter__ind genre-filter__ind--lang" aria-hidden="true"></span>
       </div>
     )}
+    <p class="cartelera-vacia" role="status" data-vacio={lang === 'ca' ? 'No hi ha coincidències. Prova amb un altre títol, artista o filtre.' : 'No hay coincidencias. Prueba con otro título, artista o filtro.'}></p>
     <div class="shows-grid">
       {shows.map((show) => {
         const d = textoDe(show);
@@ -325,7 +328,7 @@ const gallery = [
       if (barraFiltro) {
         moverIndicadores();
         requestAnimationFrame(() => barraFiltro.classList.add('is-ready'));
-        new ResizeObserver(() => moverIndicadores()).observe(barraFiltro);
+        if ('ResizeObserver' in window) new ResizeObserver(() => moverIndicadores()).observe(barraFiltro);
         document.fonts?.ready.then(() => moverIndicadores());
       }
 

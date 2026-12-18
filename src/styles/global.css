@@ -178,7 +178,7 @@ h1, h2, h3 { font-family: var(--f-title); font-weight: 600; line-height: 1.05; m
 .show-card__img img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s ease, opacity .45s ease; }
 /* 05 · El cartel aparece con un fundido al llegar; su hueco 2:3 ya está reservado.
    Solo si el script ha marcado la página (html.tm-carteles): sin JavaScript se ven sin más. */
-html.tm-carteles .show-card__img img:not(.is-loaded) { opacity: 0; }
+html.tm-carteles #cartelera .show-card__img img:not(.is-loaded) { opacity: 0; }
 .show-card:hover .show-card__img img { transform: scale(1.06); }
 /* Barrido dorado diagonal sobre el cartel al pasar el ratón */
 .show-card__img::after {
