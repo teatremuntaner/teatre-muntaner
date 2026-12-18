@@ -183,11 +183,8 @@ if (root.classList.contains('tm-fx-on')) {
     marquee.parentNode.insertBefore(neon, marquee);
   }
 
-  // ---------- 5. Cartelera: stagger del reveal + tilt + failsafe ----------
+  // ---------- 5. Cartelera: tilt (la aparición del cartel va en index.astro) ----------
   const cards = Array.from(document.querySelectorAll<HTMLElement>('.show-card'));
-  cards.forEach((card, idx) => card.style.setProperty('--i', String(idx % 8)));
-  // Failsafe: si el observer no dispara, mostrarlas igualmente a los 3 s.
-  setTimeout(() => cards.forEach((c) => c.classList.add('is-visible')), 3000);
   if (fine && !reduce) {
     cards.forEach((card) => {
       card.addEventListener('pointermove', (e) => {

@@ -158,14 +158,8 @@ html.tm-fx-on .tm-fx-neon__txt {
 }
 
 /* ---------- 5. Cartelera: reveal clip-path + tilt + duotono ---------- */
-/* Reaprovecha la clase .is-visible que ya pone el IntersectionObserver. */
-html.tm-fx-on .show-card.reveal {
-  opacity: 1; transform: none;
-  clip-path: inset(0 0 100% 0);
-  transition: clip-path 0.8s cubic-bezier(0.2, 0.85, 0.2, 1);
-  transition-delay: calc(var(--i, 0) * 0.08s);
-}
-html.tm-fx-on .show-card.reveal.is-visible { clip-path: inset(0 0 0 0); }
+/* La tarjeta ya no se descubre con clip-path (18/12/2026): con eso «Comprar entradas»
+   aparecía barrido. Ahora solo el cartel se funde al llegar (global.css, 05). */
 /* Tilt 3D */
 html.tm-fx-on .show-card { transform-style: preserve-3d; }
 html.tm-fx-on .show-card.tm-fx-tilting { transition: none; }
@@ -178,7 +172,6 @@ html.tm-fx-on .show-card.tm-fx-tilting { transition: none; }
   html.tm-fx-on .tm-fx-halo,
   html.tm-fx-on .tm-fx-dust { animation: none !important; }
   html.tm-fx-on .hero__title .tm-fx-char { transition: none !important; transform: none !important; }
-  html.tm-fx-on .show-card.reveal { clip-path: none !important; transition: none !important; }
   html.tm-fx-on .hero__cta .btn { transition: none !important; }
   html.tm-fx-on .section__head .section__title::after { transition: none !important; }
 }
