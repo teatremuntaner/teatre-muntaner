@@ -10,13 +10,16 @@ poster: ./un-tal-shakespeare.jpg
 accent: "#be6060"
 accentInk: "#ffffff"
 dates:
-  - date: "2026-12-13"
+  - date: "2027-04-04"
     time: "12:30"
-    session: "452774"
+    session: "464735"
+  - date: "2027-04-25"
+    time: "12:30"
+    session: "464736"
 ticketUrl: https://lamuntaner.entradas.plus/entradas/comprarEvento?idEvento=21451
 qwanticEventId: "21451"
 priceFrom: 13.5
-saleStart: "2026-06-19T02:12"
+saleStart: "2026-12-18T00:38"
 venue: Teatre Muntaner · Carrer de Muntaner 4, Barcelona
 price: Desde 18 €
 draft: false

@@ -27,9 +27,6 @@ ratings:
 accent: "#ef2e31"
 accentInk: "#ffffff"
 dates:
-  - date: "2026-12-17"
-    time: "20:00"
-    session: "459702"
   - date: "2026-12-18"
     time: "18:30"
     session: "459705"
