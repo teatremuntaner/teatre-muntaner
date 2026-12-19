@@ -5,8 +5,10 @@
  * Condiciones: las del correo de Nave 8 del 17/12/2026 («Tarjetas regalo de Navidad
  * activadas»). Importes y gastos, comprobados en la página de compra de Qwantic ese día.
  * Se compra hasta el 31/01/2027, inclusive; el saldo se canjea hasta el 31/12/2028 a las
- * 23:59 (Nave 8, 19/12/2026). Desde el 01/02/2027 la página
- * deja de ofrecerla (al compilar y en el navegador) y el botón del menú desaparece
+ * 23:59 (Nave 8, 19/12/2026). Desde el 01/02/2027 (al compilar y en el navegador) la
+ * página quita solo el botón de compra y la condición de compra (data-tr-venta) y avisa
+ * de que ya no está a la venta (data-tr-fin); los pasos, el plazo de canje y el resto de
+ * condiciones siguen a la vista para quien ya tiene una. El botón del menú desaparece
  * (src/components/Header.astro). Textos en src/i18n/parts/regalo.es.json; el catalán,
  * hecho a mano en ui.ca.lock.json. La versión catalana es src/pages/ca/tarjeta-regalo.astro.
  */
@@ -31,46 +33,46 @@ const condiciones = [1, 2, 3, 4, 5, 6];
       <p class="tr__lead">{t('regalo.lead')}</p>
     </header>
 
-    <div class="tr__vigente" data-tr-vigente hidden={!vigente}>
-      <ol class="tr__pasos">
-        {pasos.map((n) => (
-          <li>
-            <span class="tr__num">{n}</span>
-            <h2>{t(`regalo.paso${n}.titulo`)}</h2>
-            <p>{t(`regalo.paso${n}.texto`)}</p>
-          </li>
-        ))}
-      </ol>
+    <ol class="tr__pasos">
+      {pasos.map((n) => (
+        <li>
+          <span class="tr__num">{n}</span>
+          <h2>{t(`regalo.paso${n}.titulo`)}</h2>
+          <p>{t(`regalo.paso${n}.texto`)}</p>
+        </li>
+      ))}
+    </ol>
 
-      <p class="tr__cta">
-        <a class="btn btn--accent" href={TARJETA_REGALO_URL} target="_blank" rel="noopener">{t('regalo.comprar')}</a>
-      </p>
-
-      <section class="tr__cond" aria-labelledby="tr-cond">
-        <h2 id="tr-cond">{t('regalo.cond.titulo')}</h2>
-        <ul>
-          {condiciones.map((n) => <li>{t(`regalo.cond.${n}`)}</li>)}
-        </ul>
-      </section>
-    </div>
+    <p class="tr__cta" data-tr-venta hidden={!vigente}>
+      <a class="btn btn--accent" href={TARJETA_REGALO_URL} target="_blank" rel="noopener">{t('regalo.comprar')}</a>
+    </p>
 
     <div class="tr__fin" data-tr-fin hidden={vigente}>
       <p>{t('regalo.fin')}</p>
       <a class="btn btn--accent" href={`${homePath(lang)}#cartelera`}>{t('regalo.verCartelera')}</a>
     </div>
+
+    <section class="tr__cond" aria-labelledby="tr-cond">
+      <h2 id="tr-cond">{t('regalo.cond.titulo')}</h2>
+      <ul>
+        {condiciones.map((n) => (
+          n === 1
+            ? <li data-tr-venta hidden={!vigente}>{t(`regalo.cond.${n}`)}</li>
+            : <li>{t(`regalo.cond.${n}`)}</li>
+        ))}
+      </ul>
+    </section>
   </section>
 </BaseLayout>
 
 <script>
-  // La web es estática: si nadie recompila tras el 31/01/2027, el navegador cambia la
-  // página igualmente con la fecha de hoy en Madrid.
+  // La web es estática: si nadie recompila tras el 31/01/2027, el navegador quita
+  // igualmente la compra con la fecha de hoy en Madrid. El canje sigue a la vista.
   const sec = document.querySelector<HTMLElement>('[data-tr-hasta]');
   const hoy = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(new Date());
   const vigente = hoy <= (sec?.dataset.trHasta ?? '');
-  const v = document.querySelector<HTMLElement>('[data-tr-vigente]');
-  const f = document.querySelector<HTMLElement>('[data-tr-fin]');
-  if (v) v.hidden = !vigente;
-  if (f) f.hidden = vigente;
+  document.querySelectorAll<HTMLElement>('[data-tr-venta]').forEach((el) => { el.hidden = !vigente; });
+  document.querySelectorAll<HTMLElement>('[data-tr-fin]').forEach((el) => { el.hidden = vigente; });
 </script>
 
 <style>
@@ -83,7 +85,7 @@ const condiciones = [1, 2, 3, 4, 5, 6];
     .tr__title { font-size: clamp(36px, 6vw, 68px); text-transform: uppercase; line-height: 1; margin: 12px 0 18px; }
   .tr__lead { color: var(--paper-dim); font-size: 18px; line-height: 1.6; max-width: 52ch; margin: 0; }
 
-  .tr__vigente[hidden], .tr__fin[hidden] { display: none; }
+  .tr [hidden] { display: none; }
   .tr__pasos {
     list-style: none; margin: 0 0 clamp(28px, 4vw, 40px); padding: 0;
     display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -101,6 +103,6 @@ const condiciones = [1, 2, 3, 4, 5, 6];
   .tr__cond h2 { font-size: 24px; margin: 0 0 12px; }
   .tr__cond ul { margin: 0; padding-left: 20px; color: var(--paper-dim); line-height: 1.6; }
   .tr__cond li + li { margin-top: 6px; }
-  .tr__fin { max-width: 560px; padding: 28px; border: 1px solid var(--line); border-radius: 12px; background: var(--ink-soft); }
+  .tr__fin { max-width: 560px; margin: 0 0 clamp(40px, 6vw, 64px); padding: 28px; border: 1px solid var(--line); border-radius: 12px; background: var(--ink-soft); }
   .tr__fin p { margin: 0 0 20px; font-size: 18px; line-height: 1.5; color: var(--paper); }
 </style>
