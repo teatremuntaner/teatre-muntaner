@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import { Image } from 'astro:assets';
+import BuscaCartelera from '../components/BuscaCartelera.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Flag from '../components/Flag.astro';
 import Calendario from '../components/Calendario.astro';
@@ -199,6 +200,7 @@ const gallery = [
   <section class="wrap section" id="cartelera">
     <header class="section__head reveal">
       <p class="kicker kicker--coral">{t('home.cartelera.kicker')}</p>
+      <BuscaCartelera ca={lang === 'ca'} />
       <h2 class="section__title">{t('home.cartelera.titulo')}</h2>
     </header>
     {(genreFilters.length > 1 || hayProximas || langFilters.length > 1) && (
@@ -221,8 +223,13 @@ const gallery = [
             ))}
           </>
         )}
+        {/* 04 · Indicadores deslizantes bajo el filtro activo: uno para «qué» y otro para
+            el idioma. Decorativos: el estado lo dicen aria-pressed y el relleno del botón. */}
+        <span class="genre-filter__ind" aria-hidden="true"></span>
+        <span class="genre-filter__ind genre-filter__ind--lang" aria-hidden="true"></span>
       </div>
     )}
+    <p class="cartelera-vacia" role="status" data-vacio={lang === 'ca' ? 'No hi ha coincidències. Prova amb un altre títol, artista o filtre.' : 'No hay coincidencias. Prueba con otro título, artista o filtro.'}></p>
     <div class="shows-grid">
       {shows.map((show) => {
         const d = textoDe(show);
@@ -233,7 +240,7 @@ const gallery = [
         const genre = (d.genres.length ? d.genres : [d.category]).map(gLabel).join(' · ');
         const when = d.ticketAlarm ? t('home.card.proximamente') : (d.dates.length ? summarize(d.dates, lang).card : (d.dateText ?? t('home.card.consultar')));
         return (
-          <article class="show-card reveal" style={`--card-accent:${d.accent};--card-ink:${d.accentInk}`} data-genres={cardGenres.join('|')} data-week={isThisWeek(d) ? '1' : '0'} data-lang={d.lang ?? ''}
+          <article class="show-card" style={`--card-accent:${d.accent};--card-ink:${d.accentInk}`} data-genres={cardGenres.join('|')} data-week={isThisWeek(d) ? '1' : '0'} data-lang={d.lang ?? ''}
                    data-semana={clavesProximas(show.data.dates, today)}
                    data-hasta={ultimaFuncion(d.dates) || undefined}>
             <a class="show-card__main" href={d.externalUrl ?? `${rutaBase}espectaculos/${show.id}/`}>
@@ -296,7 +303,51 @@ const gallery = [
           const okLang = !lang || card.getAttribute('data-lang') === lang;
           card.classList.toggle('is-hidden', !(okGenre && okLang));
         });
+        moverIndicadores();
       };
+
+      // 04 · Indicador deslizante. Se coloca bajo el botón activo con transform y width
+      // (sin tocar el flujo, así que no mueve nada más). La primera colocación va sin
+      // transición; con «reducir movimiento» el CSS la quita del todo.
+      const barraFiltro = document.querySelector<HTMLElement>('#cartelera .genre-filter');
+      const indQue = barraFiltro?.querySelector<HTMLElement>('.genre-filter__ind:not(.genre-filter__ind--lang)');
+      const indIdioma = barraFiltro?.querySelector<HTMLElement>('.genre-filter__ind--lang');
+      const colocar = (ind: HTMLElement | null | undefined, chip: HTMLElement | null) => {
+        if (!ind) return;
+        if (!chip || chip.hidden || !chip.offsetWidth) { ind.classList.remove('is-on'); return; }
+        ind.style.width = `${chip.offsetWidth}px`;
+        ind.style.transform = `translate(${chip.offsetLeft}px, ${chip.offsetTop + chip.offsetHeight + 4}px)`;
+        ind.classList.add('is-on');
+      };
+      function moverIndicadores() {
+        if (!barraFiltro || barraFiltro.hidden) return;
+        const todos = Array.from(chips) as HTMLElement[];
+        colocar(indQue, todos.find((c) => c.getAttribute('data-genre') === genre) ?? null);
+        colocar(indIdioma, lang ? todos.find((c) => c.getAttribute('data-genre') === `__lang:${lang}`) ?? null : null);
+      }
+      if (barraFiltro) {
+        moverIndicadores();
+        requestAnimationFrame(() => barraFiltro.classList.add('is-ready'));
+        if ('ResizeObserver' in window) new ResizeObserver(() => moverIndicadores()).observe(barraFiltro);
+        document.fonts?.ready.then(() => moverIndicadores());
+      }
+
+      // 05 · Carteles: su hueco 2:3 está reservado desde el HTML (aspect-ratio y
+      // width/height de la imagen), así que la cartelera no salta. Cada cartel aparece
+      // con un fundido corto cuando ha llegado; los que ya estaban en caché, sin más.
+      // La tarjeta, el texto y «Comprar entradas» no se mueven.
+      const carteles = Array.from(document.querySelectorAll<HTMLImageElement>('#cartelera .show-card__img img'));
+      const listo = (img: HTMLImageElement) => img.classList.add('is-loaded');
+      document.documentElement.classList.add('tm-carteles');
+      carteles.forEach((img) => {
+        if (img.complete) listo(img);
+        else {
+          img.addEventListener('load', () => listo(img), { once: true });
+          img.addEventListener('error', () => listo(img), { once: true });
+        }
+      });
+      // Por si algún navegador no avisa: a los 6 s se enseñan todos.
+      setTimeout(() => carteles.forEach(listo), 6000);
       chips.forEach((chip) =>
         chip.addEventListener('click', () => {
           const g = chip.getAttribute('data-genre');
@@ -349,6 +400,7 @@ const gallery = [
         const rotulo = barra?.querySelector<HTMLElement>('.genre-filter__langlabel');
         if (rotulo) rotulo.hidden = todas.every((c) => c.hidden || !(c.getAttribute('data-genre') ?? '').startsWith('__lang:'));
         if (cambia) apply();
+        else moverIndicadores();
       });
     </script>
 
@@ -370,6 +422,21 @@ const gallery = [
       .genre-chip--week { border-color: var(--c-red, #bd221f); color: var(--c-red, #bd221f); }
       .genre-chip--week.is-active { background: var(--c-red, #bd221f); color: #0c0a0f; border-color: var(--c-red, #bd221f); }
       .show-card.is-hidden { display: none; }
+
+      /* 04 · Indicadores deslizantes del filtro */
+      .genre-filter { position: relative; row-gap: 14px; }
+      .genre-filter__ind {
+        position: absolute; left: 0; top: 0; width: 0; height: 3px; border-radius: 2px;
+        background: var(--accent); pointer-events: none; opacity: 0;
+      }
+      .genre-filter__ind--lang { background: var(--c-gold); }
+      .genre-filter__ind.is-on { opacity: 1; }
+      .genre-filter.is-ready .genre-filter__ind {
+        transition: transform .32s cubic-bezier(.2,.7,.2,1), width .32s cubic-bezier(.2,.7,.2,1), opacity .2s ease;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .genre-filter.is-ready .genre-filter__ind { transition: none; }
+      }
     </style>
   </section>
 

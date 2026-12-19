@@ -1,0 +1,103 @@
+---
+const { ca = false } = Astro.props;
+const buscar = ca ? 'Cerca a la cartellera' : 'Buscar en cartelera';
+const cerrar = ca ? 'Tanca la cerca' : 'Cerrar búsqueda';
+const pista = ca ? 'Títol o artista' : 'Título o artista';
+---
+<div class="busca" role="search" aria-label={buscar} hidden>
+  <button type="button" aria-expanded="false" aria-controls="busca-cartelera"
+          aria-label={buscar} data-abrir={buscar} data-cerrar={cerrar}>
+    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="2" stroke-linecap="round" aria-hidden="true">
+      <g><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5 5"/></g>
+      <path d="M6 6l12 12M6 18L18 6"/>
+    </svg>
+  </button>
+  <input id="busca-cartelera" type="search" enterkeyhint="search" autocomplete="off"
+         aria-label={pista} placeholder={pista} disabled />
+</div>
+
+<script>
+  const zona = document.querySelector<HTMLElement>('#cartelera');
+  const busca = zona?.querySelector<HTMLElement>('.busca');
+  const boton = busca?.querySelector('button');
+  const campo = busca?.querySelector('input');
+  const aviso = zona?.querySelector<HTMLElement>('.cartelera-vacia');
+  if (zona && busca && boton && campo && aviso) {
+    // Solo texto visible de la cartelera. Ni envío al servidor ni almacenamiento.
+    const normalizar = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase().replace(/['’]/g, '').replace(/\s+/g, ' ').trim();
+    const fichas = Array.from(zona.querySelectorAll<HTMLElement>('.show-card'), card => ({
+      card, texto: normalizar(Array.from(card.querySelectorAll('.show-card__title, .show-card__artist'),
+                                          e => e.textContent).join(' '))
+    }));
+    const resultados = () => {
+      const vacia = !fichas.some(({card}) => !card.matches('.is-hidden,.funcion-pasada,.sin-coincidencia'));
+      const texto = vacia ? aviso.dataset.vacio || '' : '';
+      if (aviso.textContent !== texto) aviso.textContent = texto;
+    };
+    const filtrar = () => {
+      const q = normalizar(campo.value);
+      for (const {card, texto} of fichas) card.classList.toggle('sin-coincidencia', !texto.includes(q));
+      resultados();
+    };
+    // Género, idioma y caducidad siguen gestionados por los filtros de la página.
+    const cambios = new MutationObserver(resultados);
+    for (const {card} of fichas) cambios.observe(card, {attributes: true, attributeFilter: ['class']});
+    const alternar = (abrir: boolean) => {
+      busca.classList.toggle('abierta', abrir);
+      boton.setAttribute('aria-expanded', String(abrir));
+      boton.setAttribute('aria-label', (abrir ? boton.dataset.cerrar : boton.dataset.abrir)!);
+      campo.disabled = !abrir;
+      if (abrir) campo.focus();
+      else {
+        campo.value = '';
+        filtrar();
+        boton.focus({preventScroll: true});
+      }
+    };
+    boton.addEventListener('click', () => alternar(campo.disabled));
+    campo.addEventListener('input', filtrar);
+    campo.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { e.preventDefault(); alternar(false); }
+      if (e.key === 'Enter') { e.preventDefault(); campo.blur(); }
+    });
+    busca.hidden = false;
+    filtrar();
+  }
+</script>
+
+<style>
+  /* Dejar la lupa a la vista bajo la cabecera fija al seguir el enlace #cartelera. */
+  :global(#cartelera) { scroll-margin-top: 76px; }
+  :global(#cartelera .section__head) { position: relative; }
+  .busca:not([hidden]) {
+    display: flex; flex-direction: row-reverse; align-items: center;
+    position: absolute; right: 0; top: -17px; z-index: 1;
+    width: 44px; height: 44px; overflow: hidden; border-radius: 24px;
+    color: var(--paper); background: var(--ink); box-shadow: inset 0 0 0 1px var(--accent);
+    transition: width .24s cubic-bezier(.2,.7,.2,1);
+  }
+  .busca.abierta { width: min(100%, 22rem); }
+  @media (max-width: 1240px) {
+    :global(#cartelera .section__head), :global(#cartelera .genre-filter), :global(#cartelera .cartelera-vacia:not(:empty)) {
+      margin-inline: clamp(16px, 4vw, 24px);
+    }
+  }
+  @media (max-width: 540px) {
+    :global(#cartelera .section__head:has(.busca.abierta) .kicker) { visibility: hidden; }
+  }
+  .busca:focus-within { outline: 2px solid var(--accent); outline-offset: 3px; }
+  button { display: grid; place-items: center; flex: 0 0 44px; height: 44px; padding: 0;
+    background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 50%; cursor: pointer; }
+  button:focus-visible { outline: 2px solid currentColor; outline-offset: -5px; }
+  button[aria-expanded=false] svg > path, button[aria-expanded=true] g { display: none; }
+  input { flex: 1; min-width: 0; height: 100%; padding: 0 10px 0 16px; outline: none; border: 0;
+    font: 500 16px var(--f-body); background: transparent; color: inherit; }
+  input:disabled { visibility: hidden; padding: 0; }
+  input::placeholder { color: var(--paper); opacity: .8; }
+  :global(#cartelera .show-card.sin-coincidencia) { display: none; }
+  :global(#cartelera .cartelera-vacia:not(:empty)) { margin-block: 0 20px; font: 500 1rem var(--f-body); }
+  :global(#cartelera .cartelera-vacia:empty) { margin: 0; }
+  @media (prefers-reduced-motion: reduce) { .busca:not([hidden]) { transition: none; } }
+</style>

@@ -174,8 +174,11 @@ h1, h2, h3 { font-family: var(--f-title); font-weight: 600; line-height: 1.05; m
 .show-card { position: relative; display: flex; flex-direction: column; border-radius: 8px; overflow: hidden; background: var(--ink-soft); border: 1px solid var(--line); transition: transform .35s cubic-bezier(.2,.7,.2,1), box-shadow .35s ease, border-color .35s ease; }
 .show-card:hover { transform: translateY(-6px); box-shadow: 0 26px 50px -22px rgba(0,0,0,0.85), 0 0 0 1px color-mix(in srgb, var(--card-accent, var(--accent)) 50%, transparent); border-color: color-mix(in srgb, var(--card-accent, var(--accent)) 45%, var(--line)); }
 .show-card__main { display: block; color: inherit; }
-.show-card__img { position: relative; aspect-ratio: 2/3; overflow: hidden; }
-.show-card__img img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s ease; }
+.show-card__img { position: relative; aspect-ratio: 2/3; overflow: hidden; background: color-mix(in srgb, var(--card-accent, var(--c-red)) 14%, var(--ink, #f9f6e0)); }
+.show-card__img img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s ease, opacity .45s ease; }
+/* 05 · El cartel aparece con un fundido al llegar; su hueco 2:3 ya está reservado.
+   Solo si el script ha marcado la página (html.tm-carteles): sin JavaScript se ven sin más. */
+html.tm-carteles #cartelera .show-card__img img:not(.is-loaded) { opacity: 0; }
 .show-card:hover .show-card__img img { transform: scale(1.06); }
 /* Barrido dorado diagonal sobre el cartel al pasar el ratón */
 .show-card__img::after {
@@ -197,6 +200,7 @@ h1, h2, h3 { font-family: var(--f-title); font-weight: 600; line-height: 1.05; m
 @media (prefers-reduced-motion: reduce) {
   .show-card:hover { transform: none; }
   .show-card__img::after { display: none; }
+  .show-card__img img { transition: none; }
 }
 .show-card__body { padding: 16px 18px 14px; }
 .show-card__cat { font-family: var(--f-display); font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--c-red); }
