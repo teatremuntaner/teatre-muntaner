@@ -330,7 +330,7 @@
   "promo.validaPara": "Vàlida per a: {funciones}",
   "regalo.comprar": "Comprar targeta regal",
   "regalo.cond.1": "Es pot comprar fins al 31 de gener de 2027, inclòs.",
-  "regalo.cond.2": "El saldo es pot bescanviar fins al 31 de gener de 2027, inclòs. Després caduca, i aquesta data no es pot ampliar.",
+  "regalo.cond.2": "El saldo es pot bescanviar fins al 31 de desembre de 2028, inclòs. Després caduca, i aquesta data no es pot ampliar.",
   "regalo.cond.3": "Només serveix per a entrades del Teatre Muntaner.",
   "regalo.cond.4": "Import de 25 a 100 €. No admet recàrregues.",
   "regalo.cond.5": "Si el saldo no arriba per a la compra, la diferència es paga amb un altre mitjà de pagament. Si en sobra, es queda a la targeta fins que caduqui.",
