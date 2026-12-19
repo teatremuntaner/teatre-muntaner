@@ -7,7 +7,9 @@ price: Des de 17 €
 genres:
 - Música
 - Monòleg
-sourceHash: ec1176546841e49d
+- Humor
+- Teatre
+sourceHash: 315519f405f33605
 generated: true
 ---
 
