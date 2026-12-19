@@ -1,0 +1,108 @@
+---
+/**
+ * Tarjeta regalo de Navidad (campaña 2026-27). Propuesta de Lucas (Nave 8), 17/12/2026.
+ *
+ * Condiciones: las del correo de Nave 8 del 17/12/2026 («Tarjetas regalo de Navidad
+ * activadas»). Importes y gastos, comprobados en la página de compra de Qwantic ese día.
+ * Se compra hasta el 31/01/2027, inclusive; el saldo se canjea hasta el 31/12/2028 a las
+ * 23:59 (Nave 8, 19/12/2026). Desde el 01/02/2027 (al compilar y en el navegador) la
+ * página quita solo el botón de compra y la condición de compra (data-tr-venta) y avisa
+ * de que ya no está a la venta (data-tr-fin); los pasos, el plazo de canje y el resto de
+ * condiciones siguen a la vista para quien ya tiene una. El botón del menú desaparece
+ * (src/components/Header.astro). Textos en src/i18n/parts/regalo.es.json; el catalán,
+ * hecho a mano en ui.ca.lock.json. La versión catalana es src/pages/ca/tarjeta-regalo.astro.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { hoyEnMadrid } from '../lib/schedule';
+import { TARJETA_REGALO_HASTA, TARJETA_REGALO_URL } from '../lib/tarjeta-regalo';
+import { useT, langFromPath, homePath } from '../i18n';
+
+const lang = langFromPath(Astro.url.pathname);
+const t = useT(lang);
+const vigente = hoyEnMadrid() <= TARJETA_REGALO_HASTA;
+const pasos = [1, 2, 3];
+const condiciones = [1, 2, 3, 4, 5, 6];
+---
+
+<BaseLayout title={t('regalo.meta.titulo')} description={t('regalo.meta.descripcion')}>
+  <section class="wrap tr" data-tr-hasta={TARJETA_REGALO_HASTA}>
+    <header class="tr__head">
+      <div class="tr__bar" aria-hidden="true"></div>
+      <p class="eyebrow">{t('regalo.eyebrow')}</p>
+      <h1 class="tr__title">{t('regalo.titulo')}</h1>
+      <p class="tr__lead">{t('regalo.lead')}</p>
+    </header>
+
+    <ol class="tr__pasos">
+      {pasos.map((n) => (
+        <li>
+          <span class="tr__num">{n}</span>
+          <h2>{t(`regalo.paso${n}.titulo`)}</h2>
+          <p>{t(`regalo.paso${n}.texto`)}</p>
+        </li>
+      ))}
+    </ol>
+
+    <p class="tr__cta" data-tr-venta hidden={!vigente}>
+      <a class="btn btn--accent" href={TARJETA_REGALO_URL} target="_blank" rel="noopener">{t('regalo.comprar')}</a>
+    </p>
+
+    <div class="tr__fin" data-tr-fin hidden={vigente}>
+      <p>{t('regalo.fin')}</p>
+      <a class="btn btn--accent" href={`${homePath(lang)}#cartelera`}>{t('regalo.verCartelera')}</a>
+    </div>
+
+    <section class="tr__cond" aria-labelledby="tr-cond">
+      <h2 id="tr-cond">{t('regalo.cond.titulo')}</h2>
+      <ul>
+        {condiciones.map((n) => (
+          n === 1
+            ? <li data-tr-venta hidden={!vigente}>{t(`regalo.cond.${n}`)}</li>
+            : <li>{t(`regalo.cond.${n}`)}</li>
+        ))}
+      </ul>
+    </section>
+  </section>
+</BaseLayout>
+
+<script>
+  // La web es estática: si nadie recompila tras el 31/01/2027, el navegador quita
+  // igualmente la compra con la fecha de hoy en Madrid. El canje sigue a la vista.
+  const sec = document.querySelector<HTMLElement>('[data-tr-hasta]');
+  const hoy = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(new Date());
+  const vigente = hoy <= (sec?.dataset.trHasta ?? '');
+  document.querySelectorAll<HTMLElement>('[data-tr-venta]').forEach((el) => { el.hidden = !vigente; });
+  document.querySelectorAll<HTMLElement>('[data-tr-fin]').forEach((el) => { el.hidden = vigente; });
+</script>
+
+<style>
+  .tr { padding-top: clamp(110px, 14vw, 170px); padding-bottom: clamp(64px, 9vw, 110px); }
+  .tr__head { max-width: 720px; margin-bottom: clamp(30px, 5vw, 52px); }
+  .tr__bar {
+    width: 96px; height: 4px; margin-bottom: 24px; border-radius: 2px;
+    background: linear-gradient(90deg, var(--c-red) 0 50%, var(--c-gold) 50% 100%);
+  }
+    .tr__title { font-size: clamp(36px, 6vw, 68px); text-transform: uppercase; line-height: 1; margin: 12px 0 18px; }
+  .tr__lead { color: var(--paper-dim); font-size: 18px; line-height: 1.6; max-width: 52ch; margin: 0; }
+
+  .tr [hidden] { display: none; }
+  .tr__pasos {
+    list-style: none; margin: 0 0 clamp(28px, 4vw, 40px); padding: 0;
+    display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  }
+  .tr__pasos li { padding: 22px; border: 1px solid var(--line); border-radius: 12px; background: var(--ink-soft); }
+  .tr__num {
+    display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
+    background: var(--c-red); color: #fff; font-family: var(--f-display); font-weight: 700;
+  }
+  .tr__pasos h2 { font-size: 22px; margin: 14px 0 8px; }
+  .tr__pasos p { margin: 0; color: var(--paper-dim); line-height: 1.5; }
+  .tr__cta { margin: 0 0 clamp(40px, 6vw, 64px); }
+  .tr__cta .btn { font-size: 18px; }
+  .tr__cond { max-width: 720px; }
+  .tr__cond h2 { font-size: 24px; margin: 0 0 12px; }
+  .tr__cond ul { margin: 0; padding-left: 20px; color: var(--paper-dim); line-height: 1.6; }
+  .tr__cond li + li { margin-top: 6px; }
+  .tr__fin { max-width: 560px; margin: 0 0 clamp(40px, 6vw, 64px); padding: 28px; border: 1px solid var(--line); border-radius: 12px; background: var(--ink-soft); }
+  .tr__fin p { margin: 0 0 20px; font-size: 18px; line-height: 1.5; color: var(--paper); }
+</style>
