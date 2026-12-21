@@ -11,7 +11,8 @@ import { todoAgotado, ventaDe, type ConVenta } from '../lib/disponibilidad';
 import { summarize, hoyEnMadrid, sumaDias } from '../lib/schedule';
 import { GENRE_ORDER } from '../lib/generos';
 import { ultimaFuncion, agotadoDesde, clavesProximas } from '../lib/funciones-pasadas';
-import { useT, langFromPath } from '../i18n';
+import { useT, langFromPath, localePath } from '../i18n';
+import { TARJETA_REGALO_HASTA } from '../lib/tarjeta-regalo';
 
 import hero from '../assets/venue/platea.jpg';            // patio de butacas con cortina roja
 import escenario from '../assets/venue/escenario.jpg';    // escenario con pantallas LED
@@ -29,6 +30,7 @@ const base = import.meta.env.BASE_URL;
 const rutaBase = lang === 'ca' ? '/ca/' : base;
 // La fecha, en Madrid: en UTC, entre la medianoche y las dos de aqui todavia era ayer.
 const today = hoyEnMadrid();
+const conRegalo = today <= TARJETA_REGALO_HASTA;
 const isArchived = (d: { dates: { date: string }[] }) =>
   d.dates.length > 0 && !d.dates.some((x) => x.date >= today);
 const nextDate = (d: { dates: { date: string }[] }) => {
@@ -193,6 +195,20 @@ const gallery = [
           );
         })}
       </div>
+    </section>
+  )}
+
+  <!-- ===================== TARJETA REGALO ===================== -->
+  {conRegalo && (
+    <section class="wrap regalo-sec" data-nav-hasta={TARJETA_REGALO_HASTA}>
+      <aside class="regalo reveal" aria-labelledby="regalo-titulo">
+        <div class="regalo__texto">
+          <p class="kicker">{t('regalo.home.kicker')}</p>
+          <h2 id="regalo-titulo">{t('regalo.home.titulo')}</h2>
+          <p>{t('regalo.home.texto')}</p>
+        </div>
+        <a class="btn btn--accent regalo__btn" href={localePath(lang, '/tarjeta-regalo/')}>{t('regalo.home.boton')}</a>
+      </aside>
     </section>
   )}
 
@@ -531,6 +547,15 @@ const gallery = [
 </BaseLayout>
 
 <style>
+  /* Tarjeta regalo: franja sobria entre los destacados y la cartelera; se va sola tras el último
+     día de compra (al compilar y, con data-nav-hasta, en el navegador: script de Header.astro). */
+  .regalo-sec { padding-top: clamp(28px, 4vw, 48px); }
+  .regalo { display: flex; align-items: center; justify-content: space-between; gap: 20px 32px; flex-wrap: wrap; padding: clamp(22px, 3vw, 32px) clamp(22px, 3vw, 36px); border: 1px solid var(--line); border-left: 4px solid var(--c-red); border-radius: 12px; background: var(--ink-soft); }
+  .regalo__texto { flex: 1 1 420px; }
+  .regalo__texto .kicker { margin: 0 0 6px; }
+  .regalo h2 { font-size: clamp(26px, 3vw, 36px); text-transform: uppercase; margin: 0 0 8px; }
+  .regalo__texto p:last-child { margin: 0; color: var(--paper-dim); line-height: 1.55; max-width: 60ch; }
+  .regalo__btn { flex: 0 0 auto; }
   .kicker { font-family: var(--f-display); font-size: 13px; letter-spacing: 0.26em; text-transform: uppercase; color: var(--c-red); font-weight: 700; margin: 0 0 14px; }
   .kicker--yellow { color: var(--c-wine); }
   .kicker--coral { color: var(--c-red); }

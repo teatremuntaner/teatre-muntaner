@@ -1,16 +1,15 @@
 ---
 /**
- * Tarjeta regalo de Navidad (campaña 2026-27). Propuesta de Lucas (Nave 8), 17/12/2026.
- *
- * Condiciones: las del correo de Nave 8 del 17/12/2026 («Tarjetas regalo de Navidad
- * activadas»). Importes y gastos, comprobados en la página de compra de Qwantic ese día.
- * Se compra hasta el 31/01/2027, inclusive; el saldo se canjea hasta el 31/12/2028 a las
- * 23:59 (Nave 8, 19/12/2026). Desde el 01/02/2027 (al compilar y en el navegador) la
- * página quita solo el botón de compra y la condición de compra (data-tr-venta) y avisa
- * de que ya no está a la venta (data-tr-fin); los pasos, el plazo de canje y el resto de
- * condiciones siguen a la vista para quien ya tiene una. El botón del menú desaparece
- * (src/components/Header.astro). Textos en src/i18n/parts/regalo.es.json; el catalán,
- * hecho a mano en ui.ca.lock.json. La versión catalana es src/pages/ca/tarjeta-regalo.astro.
+ * Tarjeta regalo del Teatre Muntaner. Condiciones de Nave 8 del 21/12/2026; importes, gastos
+ * (0 €), envío por correo y «Válido hasta» (365 días), comprobados en la página de compra
+ * (ES y CA) el 21/12/2026.
+ * Se compra hasta el 31/12/2027, inclusive (TARJETA_REGALO_HASTA). Desde el 01/01/2028 (al
+ * compilar y en el navegador) la página quita el botón de compra y la condición de compra
+ * (data-tr-venta) y avisa de que ya no está a la venta (data-tr-fin); los pasos y las
+ * condiciones de canje siguen a la vista para quien ya tiene una. El botón del menú y el
+ * bloque de la portada desaparecen solos (Header.astro, index.astro). Textos en
+ * src/i18n/parts/regalo.es.json; el catalán, hecho a mano en ui.ca.lock.json. La versión
+ * catalana es src/pages/ca/tarjeta-regalo.astro y enlaza la página de compra en catalán.
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { hoyEnMadrid } from '../lib/schedule';
@@ -44,7 +43,7 @@ const condiciones = [1, 2, 3, 4, 5, 6];
     </ol>
 
     <p class="tr__cta" data-tr-venta hidden={!vigente}>
-      <a class="btn btn--accent" href={TARJETA_REGALO_URL} target="_blank" rel="noopener">{t('regalo.comprar')}</a>
+      <a class="btn btn--accent" href={TARJETA_REGALO_URL[lang]} target="_blank" rel="noopener">{t('regalo.comprar')}</a>
     </p>
 
     <div class="tr__fin" data-tr-fin hidden={vigente}>
@@ -66,7 +65,7 @@ const condiciones = [1, 2, 3, 4, 5, 6];
 </BaseLayout>
 
 <script>
-  // La web es estática: si nadie recompila tras el 31/01/2027, el navegador quita
+  // La web es estática: si nadie recompila tras el 31/12/2027, el navegador quita
   // igualmente la compra con la fecha de hoy en Madrid. El canje sigue a la vista.
   const sec = document.querySelector<HTMLElement>('[data-tr-hasta]');
   const hoy = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(new Date());
@@ -82,7 +81,7 @@ const condiciones = [1, 2, 3, 4, 5, 6];
     width: 96px; height: 4px; margin-bottom: 24px; border-radius: 2px;
     background: linear-gradient(90deg, var(--c-red) 0 50%, var(--c-gold) 50% 100%);
   }
-    .tr__title { font-size: clamp(36px, 6vw, 68px); text-transform: uppercase; line-height: 1; margin: 12px 0 18px; }
+  .tr__title { font-size: clamp(36px, 6vw, 68px); text-transform: uppercase; line-height: 1; margin: 12px 0 18px; }
   .tr__lead { color: var(--paper-dim); font-size: 18px; line-height: 1.6; max-width: 52ch; margin: 0; }
 
   .tr [hidden] { display: none; }

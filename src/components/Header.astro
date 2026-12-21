@@ -14,7 +14,7 @@ const items = [
   { href: `${home}#cartelera`, label: t('nav.cartelera') },
   { href: `${home}#calendario`, label: t('nav.calendario') },
   { href: `${home}#galeria`, label: t('nav.galeria') },
-  // Tarjeta regalo de Navidad: el botón sale hasta el último día de compra (Lucas, 17/12/2026).
+  // Tarjeta regalo: el botón sale hasta el último día de compra (Nave 8, 21/12/2026).
   ...(hoyEnMadrid() <= TARJETA_REGALO_HASTA ? [{ href: localePath(lang, '/tarjeta-regalo/'), label: t('nav.regalo'), hasta: TARJETA_REGALO_HASTA }] : []),
   { href: localePath(lang, '/alquiler/'), label: t('nav.alquiler') },
   { href: `${home}#contacto`, label: t('nav.contacto') },
@@ -67,8 +67,8 @@ const hrefCa = equivalentPath(path, 'ca');
 </header>
 
 <script>
-  // Botones con fecha de fin (la tarjeta regalo): la web es estática y puede no recompilarse
-  // ese día, así que el navegador los quita con la fecha de hoy en Madrid.
+  // Botones y bloques con fecha de fin (la tarjeta regalo: menú y portada): la web es estática
+  // y puede no recompilarse ese día, así que el navegador los quita con la fecha de hoy en Madrid.
   const hoyNav = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(new Date());
   document.querySelectorAll<HTMLElement>('[data-nav-hasta]').forEach((a) => {
     if (hoyNav > (a.dataset.navHasta ?? '')) a.remove();
