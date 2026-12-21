@@ -226,6 +226,9 @@ dates:
     time: "19:00"
     session: "460857"
 ventaQwantic:
+  - date: "2026-12-26"
+    time: "19:00"
+    estado: "ultimas"
   - date: "2026-12-27"
     time: "17:00"
     estado: "ultimas"
