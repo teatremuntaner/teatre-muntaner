@@ -5,12 +5,16 @@
  * (ES y CA) el 21/12/2026.
  * Se compra hasta el 31/12/2027, inclusive (TARJETA_REGALO_HASTA). Desde el 01/01/2028 (al
  * compilar y en el navegador) la página quita el botón de compra y la condición de compra
- * (data-tr-venta) y avisa de que ya no está a la venta (data-tr-fin); los pasos y las
+ * (data-tr-venta) y avisa de que ya no está a la venta (data-tr-fin); las
  * condiciones de canje siguen a la vista para quien ya tiene una. El botón del menú y el
- * bloque de la portada desaparecen solos (Header.astro, index.astro). Textos en
+ * bloque de la portada desaparecen solos (Header.astro, BandaRegalo.astro). Textos en
  * src/i18n/parts/regalo.es.json; el catalán, hecho a mano en ui.ca.lock.json. La versión
  * catalana es src/pages/ca/tarjeta-regalo.astro y enlaza la página de compra en catalán.
  */
+import { Image } from 'astro:assets';
+import TarjetaButacas from '../components/TarjetaButacas.astro';
+import CarteleraRegalo from '../components/CarteleraRegalo.astro';
+import sala from '../assets/venue/platea.jpg';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { hoyEnMadrid } from '../lib/schedule';
 import { TARJETA_REGALO_HASTA, TARJETA_REGALO_URL } from '../lib/tarjeta-regalo';
@@ -18,90 +22,153 @@ import { useT, langFromPath, homePath } from '../i18n';
 
 const lang = langFromPath(Astro.url.pathname);
 const t = useT(lang);
+const ver = t('regalo.ver');
+const volver = t('regalo.volver');
 const vigente = hoyEnMadrid() <= TARJETA_REGALO_HASTA;
-const pasos = [1, 2, 3];
-const condiciones = [1, 2, 3, 4, 5, 6];
 ---
 
 <BaseLayout title={t('regalo.meta.titulo')} description={t('regalo.meta.descripcion')}>
-  <section class="wrap tr" data-tr-hasta={TARJETA_REGALO_HASTA}>
-    <header class="tr__head">
-      <div class="tr__bar" aria-hidden="true"></div>
-      <p class="eyebrow">{t('regalo.eyebrow')}</p>
-      <h1 class="tr__title">{t('regalo.titulo')}</h1>
-      <p class="tr__lead">{t('regalo.lead')}</p>
-    </header>
-
-    <ol class="tr__pasos">
-      {pasos.map((n) => (
-        <li>
-          <span class="tr__num">{n}</span>
-          <h2>{t(`regalo.paso${n}.titulo`)}</h2>
-          <p>{t(`regalo.paso${n}.texto`)}</p>
-        </li>
-      ))}
-    </ol>
-
-    <p class="tr__cta" data-tr-venta hidden={!vigente}>
-      <a class="btn btn--accent" href={TARJETA_REGALO_URL[lang]} target="_blank" rel="noopener">{t('regalo.comprar')}</a>
-    </p>
-
-    <div class="tr__fin" data-tr-fin hidden={vigente}>
+  <div class="gift tr" data-tr-hasta={TARJETA_REGALO_HASTA}>
+    <section class="ancho inicio" data-tr-venta hidden={!vigente}>
+      <div class="intro">
+        <p class="rotulo">{t('regalo.eyebrow')} · Barcelona</p>
+        <h1>{t('regalo.titulo')}</h1>
+      </div>
+      <div class="arte">
+        <button type="button" data-ver={ver} data-volver={volver} class="giro" aria-label={t('regalo.ver')} aria-pressed="false" disabled>
+          <span class="caras">
+            <TarjetaButacas />
+            <span id="tr-nota" class="reverso" aria-hidden="true">
+              <strong>{t('regalo.para')} · 50 €</strong>
+              <span>«{t('regalo.nota')}»</span>
+              <strong>{t('regalo.firma')}</strong>
+              <small>{t('regalo.ejemplo')}</small>
+            </span>
+          </span>
+          <span class="leyenda" hidden>↻ &nbsp; <span>{t('regalo.ver')}</span></span>
+        </button>
+      </div>
+      <div class="comprar">
+        <p>{t('regalo.lead')}</p>
+        <a class="accion" href={TARJETA_REGALO_URL[lang]} target="_blank" rel="noopener">{t('regalo.comprar')}</a>
+        <small>{t('regalo.resumen')}</small>
+      </div>
+    </section>
+    <div class="ancho fin" data-tr-fin hidden={vigente}>
+      <h1>{t('regalo.eyebrow')}</h1>
       <p>{t('regalo.fin')}</p>
-      <a class="btn btn--accent" href={`${homePath(lang)}#cartelera`}>{t('regalo.verCartelera')}</a>
     </div>
 
-    <section class="tr__cond" aria-labelledby="tr-cond">
-      <h2 id="tr-cond">{t('regalo.cond.titulo')}</h2>
-      <ul>
-        {condiciones.map((n) => (
-          n === 1
-            ? <li data-tr-venta hidden={!vigente}>{t(`regalo.cond.${n}`)}</li>
-            : <li>{t(`regalo.cond.${n}`)}</li>
-        ))}
-      </ul>
+    <CarteleraRegalo />
+    <ol class="ancho pasos" data-tr-venta hidden={!vigente}>
+      <li><span aria-hidden="true">01</span><h2>{t('regalo.paso1.titulo')}</h2><p>{t('regalo.paso1.texto')}</p></li>
+      <li><span aria-hidden="true">02</span><h2>{t('regalo.paso2.titulo')}</h2><p>{t('regalo.paso2.texto')}</p></li>
+      <li><span aria-hidden="true">03</span><h2>{t('regalo.paso3.titulo')}</h2><p>{t('regalo.paso3.texto')}</p></li>
+    </ol>
+    <section class="ancho sala">
+      <Image src={sala} alt="Teatre Muntaner" widths={[480,960]} sizes="(max-width:760px) 90vw, 480px" />
+      <div>
+        <h2>{t('regalo.sala')}</h2>
+        <p>{t('regalo.salaTexto')}</p>
+        <a href={homePath(lang) + '#cartelera'}>{t('regalo.verCartelera')} →</a>
+      </div>
     </section>
-  </section>
+    <section class="condiciones">
+      <h2>{t('regalo.cond.titulo')}</h2>
+      <details data-tr-venta hidden={!vigente}><summary>{t('regalo.pregunta.compra')}</summary><p>{t('regalo.cond.1')}</p></details>
+      <details><summary>{t('regalo.pregunta.donde')}</summary><p>{t('regalo.cond.3')}</p></details>
+      <details><summary>{t('regalo.pregunta.cuando')}</summary><p>{t('regalo.cond.2')}</p></details>
+      <details><summary>{t('regalo.pregunta.saldo')}</summary><p>{t('regalo.cond.4')} {t('regalo.cond.5')} {t('regalo.cond.6')}</p></details>
+      <a class="accion" data-tr-venta hidden={!vigente} href={TARJETA_REGALO_URL[lang]} target="_blank" rel="noopener">{t('regalo.comprar')}</a>
+    </section>
+  </div>
 </BaseLayout>
 
 <script>
-  // La web es estática: si nadie recompila tras el 31/12/2027, el navegador quita
-  // igualmente la compra con la fecha de hoy en Madrid. El canje sigue a la vista.
-  const sec = document.querySelector<HTMLElement>('[data-tr-hasta]');
-  const hoy = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(new Date());
-  const vigente = hoy <= (sec?.dataset.trHasta ?? '');
-  document.querySelectorAll<HTMLElement>('[data-tr-venta]').forEach((el) => { el.hidden = !vigente; });
-  document.querySelectorAll<HTMLElement>('[data-tr-fin]').forEach((el) => { el.hidden = vigente; });
+  import { alPasarElTiempo } from '../lib/funciones-pasadas';
+  const sec = document.querySelector<HTMLElement>('[data-tr-hasta]')!;
+  alPasarElTiempo(ahora => {
+    const vigente = ahora.slice(0,10) <= sec.dataset.trHasta!;
+    sec.querySelectorAll<HTMLElement>('[data-tr-venta]').forEach(el => { el.hidden = !vigente; });
+    sec.querySelectorAll<HTMLElement>('[data-tr-fin]').forEach(el => { el.hidden = vigente; });
+  });
+  const giro = sec.querySelector<HTMLButtonElement>('.giro')!;
+  const leyenda = giro.querySelector<HTMLElement>('.leyenda')!;
+  giro.disabled = false;
+  leyenda.hidden = false;
+  giro.onclick = () => {
+    const visible = giro.getAttribute('aria-pressed') !== 'true';
+    giro.setAttribute('aria-pressed',String(visible));
+    if (visible) giro.setAttribute('aria-describedby', 'tr-nota');
+    else giro.removeAttribute('aria-describedby');
+    giro.querySelector('.reverso')!.setAttribute('aria-hidden',String(!visible));
+    leyenda.querySelector('span')!.textContent = visible ? giro.dataset.volver! : giro.dataset.ver!;
+  };
 </script>
-
 <style>
-  .tr { padding-top: clamp(110px, 14vw, 170px); padding-bottom: clamp(64px, 9vw, 110px); }
-  .tr__head { max-width: 720px; margin-bottom: clamp(30px, 5vw, 52px); }
-  .tr__bar {
-    width: 96px; height: 4px; margin-bottom: 24px; border-radius: 2px;
-    background: linear-gradient(90deg, var(--c-red) 0 50%, var(--c-gold) 50% 100%);
+  .tr { padding-bottom:clamp(50px,7vw,100px); }
+  .inicio {
+    display:grid; grid-template-columns:52% 1fr; column-gap:10%; align-items:center;
+    padding:clamp(58px,6.6vw,102px) 0 clamp(42px,5vw,85px);
   }
-  .tr__title { font-size: clamp(36px, 6vw, 68px); text-transform: uppercase; line-height: 1; margin: 12px 0 18px; }
-  .tr__lead { color: var(--paper-dim); font-size: 18px; line-height: 1.6; max-width: 52ch; margin: 0; }
-
-  .tr [hidden] { display: none; }
-  .tr__pasos {
-    list-style: none; margin: 0 0 clamp(28px, 4vw, 40px); padding: 0;
-    display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  .intro { grid-column:2; align-self:end; }
+  .arte { grid-area:1 / 1 / 3 / 2; }
+  .comprar { grid-column:2; align-self:start; }
+  .comprar p,.fin p { color:#291d37; font-size:clamp(17px,1.4vw,20px); margin:24px 0; max-width:38ch; }
+  .comprar small { display:block; font-size:14px; margin-top:14px; }
+  .fin { padding:55px 0; }
+  h1 { font-size:clamp(55px,6.5vw,94px); line-height:.97; margin-top:20px; text-wrap:balance; }
+  h2 { font-size:clamp(34px,4vw,56px); }
+  .giro { border:0; background:none; padding:0; width:100%; color:inherit; perspective:1300px; }
+  .giro:disabled { cursor:default; }
+  .caras { display:block; position:relative; transform:rotate(-5deg); transform-style:preserve-3d; container-type:inline-size; }
+  .caras :global(.butacas), .reverso { backface-visibility:hidden; }
+  .reverso {
+    position:absolute; inset:0; transform:rotateY(180deg); background:var(--tinta); color:white;
+    display:flex; flex-direction:column; justify-content:center; gap:3cqw; padding:6%; border-radius:4% / 6%;
+    font-size:3.2cqw; box-shadow:0 12px 23px -6px #35133455;
   }
-  .tr__pasos li { padding: 22px; border: 1px solid var(--line); border-radius: 12px; background: var(--ink-soft); }
-  .tr__num {
-    display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
-    background: var(--c-red); color: #fff; font-family: var(--f-display); font-weight: 700;
+  .reverso span { font:600 5.2cqw/1.12 var(--titular); }
+  .giro[aria-pressed=true] .caras { transform:rotate(3deg) rotateY(180deg); }
+  @media(prefers-reduced-motion:no-preference) { .caras { transition:transform .48s ease; } }
+  .leyenda { display:block; margin-top:8%; font-size:14px; font-weight:650; }
+  .pasos { display:grid; grid-template-columns:repeat(3,1fr); list-style:none; padding:48px 0; }
+  .pasos li { padding:0 28px; }
+  .pasos li:first-child { padding-left:0; }
+  .pasos li + li { border-left:1px solid #56204c33; }
+  .pasos span { font-family:monospace; }
+  .pasos h2 { font-size:24px; letter-spacing:-.03em; margin:10px 0; }
+  .pasos p,.sala p,.condiciones p { color:#392535; }
+  .sala { display:grid; grid-template-columns:43% 1fr; align-items:center; gap:7%; padding:28px 0 64px; }
+  .sala img { width:100%; aspect-ratio:3/2; object-fit:cover; border-radius:12px; }
+  .sala p { margin:18px 0; }
+  .sala a { color:inherit; font-weight:bold; border-bottom:1px solid; }
+  .condiciones { width:min(90%,880px); margin:auto; }
+  .condiciones h2 { margin-bottom:18px; }
+  .condiciones p { padding-bottom:20px; }
+  .condiciones .accion { margin-top:30px; }
+  details { border-bottom:1px solid #56204c44; }
+  summary { font-size:18px; font-weight:700; padding:19px 0; cursor:pointer; }
+  @media(min-width:761px) and (max-height:900px) {
+    .inicio { padding-block:46px 32px; column-gap:7%; }
+    .arte { width:min(100%, 55vh); min-width:min(100%,395px); justify-self:center; }
+    h1 { font-size:clamp(50px,min(6vw,8.5vh),76px); margin-top:14px; }
+    .comprar p { margin:18px 0; font-size:17px; }
   }
-  .tr__pasos h2 { font-size: 22px; margin: 14px 0 8px; }
-  .tr__pasos p { margin: 0; color: var(--paper-dim); line-height: 1.5; }
-  .tr__cta { margin: 0 0 clamp(40px, 6vw, 64px); }
-  .tr__cta .btn { font-size: 18px; }
-  .tr__cond { max-width: 720px; }
-  .tr__cond h2 { font-size: 24px; margin: 0 0 12px; }
-  .tr__cond ul { margin: 0; padding-left: 20px; color: var(--paper-dim); line-height: 1.6; }
-  .tr__cond li + li { margin-top: 6px; }
-  .tr__fin { max-width: 560px; margin: 0 0 clamp(40px, 6vw, 64px); padding: 28px; border: 1px solid var(--line); border-radius: 12px; background: var(--ink-soft); }
-  .tr__fin p { margin: 0 0 20px; font-size: 18px; line-height: 1.5; color: var(--paper); }
+  @media(max-width:760px) {
+    .inicio,.sala,.pasos { display:block; }
+    .inicio { text-align:center; padding:30px 0; }
+    h1 { font-size:clamp(28px,8.2vw,52px); margin-top:12px; }
+    .arte { width:min(88%,440px); margin:7% auto 0; }
+    .comprar p { margin:15px auto 18px; font-size:16px; }
+    .comprar small,.intro .rotulo { font-size:12px; }
+    .leyenda { margin-top:9%; }
+    .pasos { padding:22px 0; }
+    .pasos li,.pasos li:first-child { position:relative; padding:13px 0 13px 40px; }
+    .pasos span { position:absolute; left:0; top:14px; }
+    .pasos li + li { border:0; }
+    .pasos h2 { margin:0 0 6px; font-size:20px; }
+    .sala { padding:0 0 46px; }
+    .sala img { margin-bottom:24px; }
+  }
 </style>

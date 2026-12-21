@@ -1,0 +1,35 @@
+@font-face {
+  font-family: 'Regalo Bric';
+  src: url('/fonts/bricolage-grotesque.woff2') format('woff2');
+  font-weight: 200 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Regalo DM';
+  src: url('/fonts/dm-sans.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+.gift {
+  --tinta: #8d092b;
+  --fondo: #fff0dd;
+  --franja: #ffd2c1;
+  --titular: 'Regalo Bric', sans-serif;
+  background: var(--fondo);
+  color: var(--tinta);
+  font: 400 16px/1.48 'Regalo DM', sans-serif;
+}
+.gift [hidden], .gift[hidden] { display: none !important; }
+.gift :is(h1,h2,h3) { font-family: var(--titular); font-weight: 800; letter-spacing: -.05em; }
+.gift p { margin: 0; }
+.gift .ancho { width: min(90%,1120px); margin-inline: auto; }
+.gift .rotulo { font-size: 13px; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+.gift .accion {
+  background: var(--tinta); color: white; display:inline-flex; align-items:center;
+  gap:20px; border-radius: 40px; padding: 16px 27px; font-weight: 750; line-height: 1.25;
+}
+.gift .accion::after { content: '→'; font-size: 1.35em; line-height: 1; font-weight: 400; }
+.gift a:focus-visible, .gift button:focus-visible, .gift summary:focus-visible {
+  outline: 3px solid var(--tinta); outline-offset: 3px;
+}
+.gift .accion:hover, .gift a:hover .accion { filter: brightness(1.25); }

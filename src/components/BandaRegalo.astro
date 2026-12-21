@@ -1,0 +1,36 @@
+---
+import TarjetaButacas from './TarjetaButacas.astro';
+import { TARJETA_REGALO_HASTA } from '../lib/tarjeta-regalo';
+import { useT, langFromPath, localePath } from '../i18n';
+const lang = langFromPath(Astro.url.pathname);
+const t = useT(lang);
+---
+<aside class="gift regalo" data-nav-hasta={TARJETA_REGALO_HASTA}>
+  <a class="ancho" href={localePath(lang, '/tarjeta-regalo/')}>
+    <span class="muestra"><TarjetaButacas mini /></span>
+    <span>
+      <span class="rotulo">{t('regalo.home.kicker')}</span>
+      <strong>{t('regalo.home.titulo')}</strong>
+      <span class="importe">{t('regalo.home.texto')}</span>
+    </span>
+    <span class="accion">{t('regalo.home.boton')}</span>
+  </a>
+</aside>
+<style>
+  .regalo .ancho { display:flex; align-items:center; gap:5%; padding:21px 0; color:inherit; }
+  .muestra { flex:0 0 205px; transform:rotate(-5deg); }
+  strong { display:block; margin:4px 0 7px; font:800 clamp(34px,3.8vw,60px)/1.04 var(--titular); letter-spacing:-.05em; }
+  .regalo .accion { margin-left:auto; }
+  @media(max-width:1050px) {
+    .muestra { flex-basis:160px; }
+    .regalo .accion { padding:13px 17px; font-size:15px; gap:10px; }
+  }
+  @media(max-width:820px) {
+    .regalo .ancho { display:grid; grid-template-columns:32% auto; gap:12px 5%; padding:20px 0 16px; }
+    .regalo .accion { grid-column:1/-1; margin:0; justify-content:center; padding:11px 16px; }
+    strong { font-size:clamp(20px,5.95vw,39px); margin:4px 0; }
+    .regalo .rotulo { font-size:10px; letter-spacing:.1em; }
+    .importe { display:block; font-size:clamp(12px,3.2vw,15px); line-height:1.26; }
+  }
+  @media(max-width:550px) { .regalo .ancho { grid-template-columns:36% auto; gap:13px 4%; } }
+</style>

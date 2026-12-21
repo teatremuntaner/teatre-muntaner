@@ -1,0 +1,107 @@
+---
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import { ahoraEnMadrid, claveFuncion } from '../lib/funciones-pasadas';
+import { hoyEnMadrid } from '../lib/schedule';
+import { ventaDe } from '../lib/disponibilidad';
+import { useT, langFromPath, localePath, homePath } from '../i18n';
+const lang = langFromPath(Astro.url.pathname);
+const t = useT(lang);
+
+const ahora = ahoraEnMadrid() ?? hoyEnMadrid();
+const obras = (await getCollection('espectaculos', ({data}) =>
+  !data.draft && !data.unlisted
+)).map(({id, data}) => {
+  const pases = data.dates.map(({date,time}) => ({
+    clave: claveFuncion(date,time), agotada: ventaDe(data,date,time) === 'agotada',
+  })).filter(p => p.clave > ahora).sort((a,b) => a.clave.localeCompare(b.clave));
+  return {id, data, pases};
+}).filter(o => o.pases.length).sort((a,b) =>
+  Number(b.id === 'corta-el-cable-rojo') - Number(a.id === 'corta-el-cable-rojo') ||
+  (b.data.priority ?? 0) - (a.data.priority ?? 0) || a.pases[0].clave.localeCompare(b.pases[0].clave)
+);
+---
+{obras.length > 0 && (
+  <section class="banda" aria-labelledby="tr-obras">
+    <div class="ancho">
+      <div class="cabecera">
+        <h2 id="tr-obras">{t('regalo.banda.titulo')}</h2>
+        <div class="flechas" hidden>
+          <button type="button" aria-label={t('regalo.banda.antes')} aria-controls="tr-lista">←</button>
+          <button type="button" aria-label={t('regalo.banda.despues')} aria-controls="tr-lista">→</button>
+        </div>
+      </div>
+      <ul id="tr-lista">
+        {obras.map(({id,data,pases},i) => (
+          <li data-pases={pases.map(p=>p.clave+(p.agotada?'!':'')).join(' ')}>
+            <a href={data.externalUrl ?? localePath(lang, `/espectaculos/${id}/`)}>
+              <Image src={data.poster} alt="" widths={[200,400]} sizes="(max-width: 600px) 38vw, 184px" loading={i < 5 ? 'eager' : 'lazy'} />
+              <strong>{data.title}</strong>
+              <small hidden={pases.some(p=>!p.agotada)}>{t('regalo.banda.agotado')}</small>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <div class="pie">
+        <span>{t('regalo.banda.aviso')}</span>
+        <a href={homePath(lang) + '#calendario'}>{t('regalo.banda.fechas')} →</a>
+      </div>
+    </div>
+  </section>
+)}
+<script>
+  import { alPasarElTiempo } from '../lib/funciones-pasadas';
+  const lista = document.querySelector<HTMLElement>('#tr-lista');
+  if (lista) {
+    const banda = lista.closest<HTMLElement>('.banda')!;
+    const controles = banda.querySelector<HTMLElement>('.flechas')!;
+    const [antes, despues] = controles.querySelectorAll('button');
+    function actualizar() {
+      const fin = lista!.scrollWidth - lista!.clientWidth;
+      controles.hidden = fin <= 1;
+      antes.disabled = lista!.scrollLeft < 1;
+      despues.disabled = lista!.scrollLeft >= fin - 1;
+    }
+    const mover = (sentido: number) => lista.scrollBy({
+      left: sentido * lista.clientWidth * .88,
+      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+    });
+    antes.onclick = () => mover(-1);
+    despues.onclick = () => mover(1);
+    lista.addEventListener('scroll', actualizar, {passive:true});
+    new ResizeObserver(actualizar).observe(lista);
+    alPasarElTiempo(ahora => {
+      lista.querySelectorAll<HTMLElement>('[data-pases]').forEach(item => {
+        const quedan = item.dataset.pases!.split(' ').filter(k => k.slice(0,16) > ahora);
+        item.hidden = !quedan.length;
+        item.querySelector('small')!.hidden = quedan.some(k=>!k.endsWith('!'));
+      });
+      banda.hidden = !lista.querySelector('li:not([hidden])');
+      actualizar();
+    });
+  }
+</script>
+<style>
+  .banda { padding:clamp(26px,3.2vw,48px) 0; background:var(--franja); }
+  .cabecera,.flechas,.pie { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  h2 { font-size:clamp(28px,3.1vw,46px); text-wrap:balance; }
+  button { width:42px; height:42px; border-radius:50%; border:1px solid; background:none; color:inherit; font-size:22px; }
+  button:disabled { opacity:.4; cursor:default; }
+  button:enabled:hover { background:var(--tinta); color:white; }
+  ul { display:flex; padding:6px 4px 14px; margin:18px -4px 14px; gap:clamp(12px,1.4vw,20px); overflow-x:auto;
+       list-style:none; scroll-snap-type:x mandatory; scrollbar-width:thin; scrollbar-color:var(--tinta) transparent; }
+  li { flex:0 0 clamp(142px,15vw,184px); scroll-snap-align:start; scroll-margin-left:4px; }
+  a { display:block; color:inherit; }
+  img { width:100%; height:auto; aspect-ratio:2/3; object-fit:cover; border-radius:10px; background:var(--fondo); }
+  strong { display:block; font-size:16px; letter-spacing:-.02em; line-height:1.2; margin-top:10px; }
+  a:hover strong { text-decoration:underline; }
+  .pie { font-size:14px; flex-wrap:wrap; }
+  .pie a { font-weight:750; border-bottom:1px solid; }
+  @media(min-width:761px) and (max-height:900px) { .banda { padding-top:26px; } }
+  @media(max-width:600px) {
+    button { width:35px; height:35px; font-size:19px; }
+    li { flex-basis:39vw; }
+    .flechas { gap:6px; }
+    strong { font-size:15px; }
+  }
+</style>

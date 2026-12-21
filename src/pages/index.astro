@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import { Image } from 'astro:assets';
 import BuscaCartelera from '../components/BuscaCartelera.astro';
+import BandaRegalo from '../components/BandaRegalo.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Flag from '../components/Flag.astro';
 import Calendario from '../components/Calendario.astro';
@@ -136,6 +137,8 @@ const gallery = [
     sameAs: ['https://www.instagram.com/teatremuntaner/', 'https://www.tiktok.com/@teatremuntaner'],
   })} />
 
+  {conRegalo && <BandaRegalo />}
+
   <!-- ===================== HERO ===================== -->
   <section class="hero" id="inicio">
     <Image class="hero__img" src={fachada} alt={t('home.alt.hero')} widths={[1200, 1800, 2600]} sizes="100vw" loading="eager" fetchpriority="high" />
@@ -195,20 +198,6 @@ const gallery = [
           );
         })}
       </div>
-    </section>
-  )}
-
-  <!-- ===================== TARJETA REGALO ===================== -->
-  {conRegalo && (
-    <section class="wrap regalo-sec" data-nav-hasta={TARJETA_REGALO_HASTA}>
-      <aside class="regalo reveal" aria-labelledby="regalo-titulo">
-        <div class="regalo__texto">
-          <p class="kicker">{t('regalo.home.kicker')}</p>
-          <h2 id="regalo-titulo">{t('regalo.home.titulo')}</h2>
-          <p>{t('regalo.home.texto')}</p>
-        </div>
-        <a class="btn btn--accent regalo__btn" href={localePath(lang, '/tarjeta-regalo/')}>{t('regalo.home.boton')}</a>
-      </aside>
     </section>
   )}
 
@@ -547,15 +536,16 @@ const gallery = [
 </BaseLayout>
 
 <style>
-  /* Tarjeta regalo: franja sobria entre los destacados y la cartelera; se va sola tras el último
-     día de compra (al compilar y, con data-nav-hasta, en el navegador: script de Header.astro). */
-  .regalo-sec { padding-top: clamp(28px, 4vw, 48px); }
-  .regalo { display: flex; align-items: center; justify-content: space-between; gap: 20px 32px; flex-wrap: wrap; padding: clamp(22px, 3vw, 32px) clamp(22px, 3vw, 36px); border: 1px solid var(--line); border-left: 4px solid var(--c-red); border-radius: 12px; background: var(--ink-soft); }
-  .regalo__texto { flex: 1 1 420px; }
-  .regalo__texto .kicker { margin: 0 0 6px; }
-  .regalo h2 { font-size: clamp(26px, 3vw, 36px); text-transform: uppercase; margin: 0 0 8px; }
-  .regalo__texto p:last-child { margin: 0; color: var(--paper-dim); line-height: 1.55; max-width: 60ch; }
-  .regalo__btn { flex: 0 0 auto; }
+  /* Con la franja, la foto y los accesos de la portada siguen en la primera pantalla. */
+  :global(.regalo) + .hero { min-height: max(410px, calc(100svh - var(--nav-h) - 179px)); }
+  :global(.regalo) + .hero .hero__inner { width:100%; padding-block:clamp(36px,5vh,80px); }
+  :global(.regalo) + .hero .hero__title { font-size:clamp(40px,min(7.7vw,12vh),124px); letter-spacing:-.035em; }
+  :global(.regalo) + .hero .hero__cta { margin-top:24px; }
+  @media(max-width:600px) {
+    :global(.regalo) + .hero .hero__title { font-size:clamp(36px,11vw,62px); }
+    :global(.regalo) + .hero .hero__lead { font-size:16px; line-height:1.36; }
+    :global(.regalo) + .hero .hero__cta a { padding:11px 15px; font-size:14px; }
+  }
   .kicker { font-family: var(--f-display); font-size: 13px; letter-spacing: 0.26em; text-transform: uppercase; color: var(--c-red); font-weight: 700; margin: 0 0 14px; }
   .kicker--yellow { color: var(--c-wine); }
   .kicker--coral { color: var(--c-red); }

@@ -1,0 +1,39 @@
+---
+import { Image } from 'astro:assets';
+import butacas from '../assets/venue/regalo-butacas.png';
+import '../styles/regalo.css';
+import { useT, langFromPath } from '../i18n';
+const lang = langFromPath(Astro.url.pathname);
+const t = useT(lang);
+interface Props { mini?: boolean }
+const { mini = false } = Astro.props;
+---
+<span class="butacas" aria-hidden="true">
+  <Image src={butacas} widths={mini ? [220,440] : [450,720,1080]} sizes={mini ? '205px' : '(max-width: 760px) 80vw, 560px'} alt="" format="webp" quality={88} loading="eager" />
+  <svg viewBox="0 0 900 600" focusable="false">
+    <text x="35" y="58" font-size="31" font-weight="850" letter-spacing="-1">Teatre Muntaner</text>
+    <text x="36" y="94" font-size="23" font-weight="600">{t('regalo.eyebrow')}</text>
+    <g transform="rotate(-12,100,220)" font-weight="800" letter-spacing="-5">
+      {lang === 'ca' ? <>
+        <text x="27" y="179" font-size="79">Vens</text>
+        <text x="16" y="252" font-size="67">amb mi?</text>
+      </> : <>
+        <text x="36" y="183" font-size="91">¿Te</text>
+        <text x="30" y="264" font-size="78">vienes?</text>
+      </>}
+    </g>
+    <text x="30" y="556" font-size="64" font-weight="840" letter-spacing="-4">50 €</text>
+  </svg>
+</span>
+<style>
+  .butacas {
+    display:block; position:relative; overflow:hidden; width:100%; aspect-ratio:3/2;
+    border-radius:4% / 6%; background:#fc738b; box-shadow:0 12px 23px -6px #35133455;
+  }
+  .butacas img {
+    position:absolute; inset:0 -4% 0 4%; width:100%; height:100%; object-fit:cover;
+    mask-image:linear-gradient(to right, transparent, black 20%);
+  }
+  svg { position:relative; display:block; width:100%; font-family:'Regalo DM',sans-serif; fill:#720d20; }
+  g { font-family:'Regalo Bric',sans-serif; }
+</style>
