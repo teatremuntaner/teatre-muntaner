@@ -10,14 +10,14 @@ poster: ./soy-un-brontosaurio.jpg
 accent: "#d9a8a1"
 accentInk: "#0c0a0f"
 dates:
-  - date: 2027-03-12
-    time: 22:30
+  - date: "2027-03-12"
+    time: "22:30"
     session: "464733"
 ventaQwantic: []
 ticketUrl: https://lamuntaner.entradas.plus/entradas/comprarEvento?idEvento=22611
 qwanticEventId: "22611"
 priceFrom: 17
-saleStart: 2026-12-17T22:03
+saleStart: "2026-12-17T22:03"
 venue: Teatre Muntaner · Carrer de Muntaner 4, Barcelona
 price: Desde 17 €
 draft: false
