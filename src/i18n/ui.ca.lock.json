@@ -111,7 +111,7 @@
   "regalo.comprar": "Comprar targeta regal",
   "regalo.cond.titulo": "Condicions",
   "regalo.cond.1": "Es pot comprar fins al 31 de desembre de 2027, inclòs.",
-  "regalo.cond.2": "El saldo es bescanvia dins dels 365 dies següents a la compra. En comprar-la, la pàgina de compra indica la data exacta («Vàlid fins a»). Passat aquest termini, el saldo que no s'hagi fet servir caduca i no es pot ampliar.",
+  "regalo.cond.2": "El saldo es bescanvia dins dels 365 dies següents a la compra. En comprar-la, la pàgina de compra indica la data exacta («Vàlid fins a»). Passat aquest termini, el saldo que no s'hagi fet servir caduca. El termini no es pot ampliar.",
   "regalo.cond.3": "Només es bescanvia a la taquilla i al web del Teatre Muntaner, el teatre on es va comprar.",
   "regalo.cond.4": "Import de 25 a 100 €. No admet recàrregues.",
   "regalo.cond.5": "Si el saldo no arriba per a la compra, la diferència es paga amb un altre mitjà de pagament. Si en sobra, es queda a la targeta fins que caduqui.",
