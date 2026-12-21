@@ -9,12 +9,6 @@ poster: ./joaquin-caserza-conversaciones-con-mi-mente.jpg
 accent: "#608cbe"
 accentInk: "#ffffff"
 dates:
-  - date: "2026-12-19"
-    time: "21:00"
-    session: "459194"
-  - date: "2026-12-20"
-    time: "12:30"
-    session: "459195"
   - date: "2027-01-23"
     time: "21:00"
     session: "462948"
@@ -24,7 +18,7 @@ dates:
 ticketUrl: https://lamuntaner.entradas.plus/entradas/comprarEvento?idEvento=20531
 qwanticEventId: "20531"
 priceFrom: 22
-saleStart: "2026-10-20T14:43"
+saleStart: "2026-12-03T17:00"
 youtube: https://youtu.be/0MeVPwmADt8?si=wXFIFCUglmm4nNMr
 draft: false
 artist: Joaquín Caserza
@@ -59,13 +53,7 @@ cast:
       toda España con su Show \"Conversaciones con su mente\" que está colgando
       el cartel de \"Sold Out\" por la mayoría de los teatros por los que está
       pasando."
-ventaQwantic:
-  - date: "2026-12-19"
-    time: "21:00"
-    estado: "agotada"
-  - date: "2026-12-20"
-    time: "12:30"
-    estado: "ultimas"
+ventaQwantic: []
 ---
 
 «Conversaciones con mi mente» es un show de humor sobre la salud mental, pero que va muy en serio. Joaquín Caserza invita al público a explorar, de manera divertida, lo que ocurre dentro de su cabeza, teniendo conversaciones con su mente, su ansiedad, su miedo, su cuerpo y otros personajes que cobrarán vida en el escenario. A través de estas interacciones cómicas y cercanas, el show no solo te sacará una risa, sino que también te acompañará a casa con una reflexión profunda sobre tu propia relación con tu mente”.
