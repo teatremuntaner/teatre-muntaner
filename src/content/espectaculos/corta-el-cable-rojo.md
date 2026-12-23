@@ -27,9 +27,6 @@ ratings:
 accent: "#ef2e31"
 accentInk: "#ffffff"
 dates:
-  - date: "2026-12-22"
-    time: "20:00"
-    session: "459726"
   - date: "2026-12-26"
     time: "19:00"
     session: "459712"
@@ -234,6 +231,9 @@ ventaQwantic:
     estado: "ultimas"
   - date: "2026-12-27"
     time: "19:00"
+    estado: "ultimas"
+  - date: "2026-12-28"
+    time: "20:00"
     estado: "ultimas"
 ticketUrl: https://lamuntaner.entradas.plus/entradas/es/calendario-corta-cable-rojo
 qwanticEventId: "20529"
