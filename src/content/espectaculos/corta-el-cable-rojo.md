@@ -235,6 +235,9 @@ ventaQwantic:
   - date: "2026-12-28"
     time: "20:00"
     estado: "ultimas"
+  - date: "2026-12-29"
+    time: "20:00"
+    estado: "ultimas"
 ticketUrl: https://lamuntaner.entradas.plus/entradas/es/calendario-corta-cable-rojo
 qwanticEventId: "20529"
 priceFrom: 18.7
