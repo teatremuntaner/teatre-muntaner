@@ -16,9 +16,6 @@ kitClave: a2fa17cdf92f93666cf9961acfc948e8
 accent: "#8f60be"
 accentInk: "#ffffff"
 dates:
-  - date: "2026-12-26"
-    time: "21:00"
-    session: "459817"
   - date: "2027-01-09"
     time: "21:00"
     session: "463395"
@@ -31,7 +28,7 @@ draft: false
 artist: Toni Cano
 qwanticEventId: "20530"
 priceFrom: 13.6
-saleStart: "2026-10-29T09:44"
+saleStart: "2026-12-10T11:45"
 venue: Teatre Muntaner · Carrer de Muntaner 4, Barcelona
 price: Desde 14 €
 ---
