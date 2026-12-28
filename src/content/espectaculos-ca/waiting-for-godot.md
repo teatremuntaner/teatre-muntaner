@@ -2,15 +2,18 @@
 # ARCHIVO GENERADO — no editar a mano.
 # Lo produce scripts/translate_ca.py a partir de la ficha en castellano.
 # Cualquier cambio manual se pierde en la siguiente sincronizacion.
+tagline: Idioma de l'espectacle en Inglés.
+promo: Promo 15% descompte
 category: Espectacle
+lang: Inglés
 price: Des de 17 €
 genres:
 - Humor
-sourceHash: 821cabfd98cd134d
+sourceHash: 0d98898fc8956218
 generated: true
 ---
 
-Dirigida per Aron Penczu.
+Dirigida per Aron Penczu.  Idioma de l'espectacle en Inglés.
 
 Dos homes estan asseguts al costat d'un arbre, esperant a un tal Godot.
 
@@ -26,4 +29,22 @@ Es troben aquests éssers humans en una simulació? O tal vegada siguin personat
 
 Ho estem nosaltres?
 
-Espectacle recomanat a partir de 13 anys
+Espectacle recomanat a partir de 13 anys. Idioma de l'espectacle en Inglés.
+
+\--------------------------------------------------------------------------------
+
+Directed by Aron Penczu.
+
+Two men sit by a tree, waiting for a man called Godot.
+
+Samuel Beckett’s Waiting for Godot is a bleakly hilarious comedy about having nothing to do and no-one else to do it with.
+
+It’s also one of the defining works of twentieth century theatre, confronting with unflinching honesty the absurdity of human existence and our compulsion to find meaning within it.
+
+This ambitious new staging takes inspiration from Black Mirror and video games, highlighting Beckett’s uncannily timelessness and prescience.
+
+A messenger repeats himself. Yesterday won’t stay put. As we move towards a world of virtual realities and artificial intelligences, Beckett’s tramps look less like history and more like a forecast.
+
+Are these humans in a simulation, or perhaps non-player characters, trapped in a virtual world they did not choose and cannot leave?
+
+Llauri we?
