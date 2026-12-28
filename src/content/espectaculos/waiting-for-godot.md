@@ -49,3 +49,21 @@ Un mensajero se repite a sí mismo. El ayer no se queda quieto. A medida que ava
 ¿Lo estamos nosotros?
 
 Espectáculo recomendado a partir de 13 años. Idioma del espectáculo en Inglés.
+
+\--------------------------------------------------------------------------------
+
+Directed by Aron Penczu.
+
+Two men sit by a tree, waiting for a man called Godot.
+
+Samuel Beckett’s Waiting for Godot is a bleakly hilarious comedy about having nothing to do and no-one else to do it with.
+
+It’s also one of the defining works of twentieth century theatre, confronting with unflinching honesty the absurdity of human existence and our compulsion to find meaning within it.
+
+This ambitious new staging takes inspiration from Black Mirror and video games, highlighting Beckett’s uncannily timelessness and prescience.
+
+A messenger repeats himself. Yesterday won’t stay put. As we move towards a world of virtual realities and artificial intelligences, Beckett’s tramps look less like history and more like a forecast.
+
+Are these humans in a simulation, or perhaps non-player characters, trapped in a virtual world they did not choose and cannot leave?
+
+Are we?
