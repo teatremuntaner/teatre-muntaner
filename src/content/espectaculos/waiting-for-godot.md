@@ -32,7 +32,7 @@ price: Desde 17 €
 draft: false
 ---
 
-Dirigida por Aron Penczu.
+Dirigida por Aron Penczu.  Idioma del espectáculo en Inglés.
 
 Dos hombres están sentados junto a un árbol, esperando a un tal Godot.
 
