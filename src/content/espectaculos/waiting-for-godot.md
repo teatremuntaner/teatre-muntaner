@@ -1,5 +1,6 @@
 ---
 title: Waiting for Godot
+tagline: Idioma del espectáculo en Inglés.
 promo: Promo 15% descuento
 category: Espectáculo
 genres:
@@ -47,4 +48,4 @@ Un mensajero se repite a sí mismo. El ayer no se queda quieto. A medida que ava
 
 ¿Lo estamos nosotros?
 
-Espectáculo recomendado a partir de 13 años
+Espectáculo recomendado a partir de 13 años. Idioma del espectáculo en Inglés.
