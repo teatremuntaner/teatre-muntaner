@@ -15,6 +15,12 @@ dates:
   - date: "2027-01-24"
     time: "12:30"
     session: "462951"
+  - date: "2027-02-13"
+    time: "21:00"
+    session: "464822"
+  - date: "2027-02-14"
+    time: "12:30"
+    session: "464823"
 ticketUrl: https://lamuntaner.entradas.plus/entradas/comprarEvento?idEvento=20531
 qwanticEventId: "20531"
 priceFrom: 22

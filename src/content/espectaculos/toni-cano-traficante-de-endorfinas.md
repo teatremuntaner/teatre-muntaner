@@ -22,6 +22,12 @@ dates:
   - date: "2027-01-16"
     time: "21:00"
     session: "463397"
+  - date: "2027-02-06"
+    time: "21:00"
+    session: "464820"
+  - date: "2027-02-20"
+    time: "21:00"
+    session: "464821"
 ventaQwantic: []
 ticketUrl: https://lamuntaner.entradas.plus/entradas/comprarEvento?idEvento=20530
 draft: false
