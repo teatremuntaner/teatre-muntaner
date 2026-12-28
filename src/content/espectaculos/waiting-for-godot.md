@@ -4,6 +4,7 @@ promo: Promo 15% descuento
 category: Espectáculo
 genres:
   - Humor
+lang: Inglés
 poster: ./waiting-for-godot.jpg
 accent: "#be607c"
 accentInk: "#ffffff"
