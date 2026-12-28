@@ -1,31 +1,33 @@
 ---
-title: "Waiting for Godot"
-category: "Espectáculo"
-genres: ["Humor"]
-poster: "./waiting-for-godot.jpg"
+title: Waiting for Godot
+promo: Promo 15% descuento
+category: Espectáculo
+genres:
+  - Humor
+poster: ./waiting-for-godot.jpg
 accent: "#be607c"
 accentInk: "#ffffff"
 dates:
-  - date: "2027-03-03"
-    time: "20:00"
+  - date: 2027-03-03
+    time: 20:00
     session: "464911"
-  - date: "2027-03-10"
-    time: "20:00"
+  - date: 2027-03-10
+    time: 20:00
     session: "464912"
-  - date: "2027-03-17"
-    time: "20:00"
+  - date: 2027-03-17
+    time: 20:00
     session: "464913"
-  - date: "2027-03-24"
-    time: "20:00"
+  - date: 2027-03-24
+    time: 20:00
     session: "464914"
 ventaQwantic: []
-ticketUrl: "https://lamuntaner.entradas.plus/entradas/comprarEvento?idEvento=22664"
+ticketUrl: https://lamuntaner.entradas.plus/entradas/comprarEvento?idEvento=22664
 qwanticEventId: "22664"
 priceFrom: 17
-saleStart: "2026-12-28T12:07"
-price: "Desde 17 €"
-venue: "Teatre Muntaner · Carrer de Muntaner 4, Barcelona"
-draft: true
+saleStart: 2026-12-28T12:07
+venue: Teatre Muntaner · Carrer de Muntaner 4, Barcelona
+price: Desde 17 €
+draft: false
 ---
 
 Dirigida por Aron Penczu.
