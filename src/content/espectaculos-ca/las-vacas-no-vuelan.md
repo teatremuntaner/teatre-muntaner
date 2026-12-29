@@ -20,6 +20,6 @@ Mentre mitjana Espanya taral·lareja a Alaska, veu La Bola de Cristall i somia a
 
 Al seu costat estan Vicente, que vol ballar quan tots esperen que jugui al futbol, i Susana, tan ingènua com valenta.
 
-Entre música, situacions absurdes i molt humor, descobriran que créixer sent diferent mai va ser fàcil… encara que vist des d'avui pot resultar tremendament divertit. Les vaques no volen és una comèdia sobre l'amistat, els somnis i el meravellós desastre d'intentar ser un mateix quan tothom espera que siguis una altra cosa.
+Entre música, situacions absurdes i molt humor, descobriran que créixer sent diferent mai va ser fàcil… encara que vist des d'avui pot resultar tremendament divertit. Las vacas no vuelan és una comèdia sobre l'amistat, els somnis i el meravellós desastre d'intentar ser un mateix quan tothom espera que siguis una altra cosa.
 
 Espectacle per a majors de 12 anys.

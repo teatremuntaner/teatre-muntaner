@@ -12,6 +12,6 @@ sourceHash: 3fb1c5c27988bfd3
 generated: true
 ---
 
-«Converses amb la meva ment» és un xou d'humor sobre la salut mental, però que va molt de debò. Joaquín Caserza convida al públic a explorar, de manera divertida, la qual cosa ocorre dins del seu cap, tenint converses amb la seva ment, la seva ansietat, la seva por, el seu cos i altres personatges que cobraran vida en l'escenari. A través d'aquestes interaccions còmiques i pròximes, el xou no sols et traurà un riure, sinó que també t'acompanyarà a casa amb una reflexió profunda sobre la teva pròpia relació amb la teva ment”.
+«Conversaciones con mi mente» és un xou d'humor sobre la salut mental, però que va molt de debò. Joaquín Caserza convida al públic a explorar, de manera divertida, la qual cosa ocorre dins del seu cap, tenint converses amb la seva ment, la seva ansietat, la seva por, el seu cos i altres personatges que cobraran vida en l'escenari. A través d'aquestes interaccions còmiques i pròximes, el xou no sols et traurà un riure, sinó que també t'acompanyarà a casa amb una reflexió profunda sobre la teva pròpia relació amb la teva ment”.
 
 Edat recomanada a partir de 12 anys

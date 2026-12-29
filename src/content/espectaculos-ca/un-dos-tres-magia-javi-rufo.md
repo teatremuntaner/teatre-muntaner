@@ -12,7 +12,7 @@ sourceHash: 6e06c061e38f46dc
 generated: true
 ---
 
-UN, DOS, TRES MÀGIA
+UN, DOS, TRES MAGIA
 
 1, 2, 3... Màgia! - Javi Rufo
 

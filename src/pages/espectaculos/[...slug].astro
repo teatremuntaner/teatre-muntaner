@@ -15,6 +15,7 @@ import type { Pase } from '../../lib/schedule';
 import { urlDeLaFuncion } from '../../lib/compra';
 import { claveFuncion, ultimaFuncion, agotadoDesde } from '../../lib/funciones-pasadas';
 import { limpiaEspacios } from '../../lib/espacios.mjs';
+import { inicioConZona, minutosDe, descripcionDe, interpreteDe, tituloConCiudad } from '../../lib/ficha-buscadores';
 import { useT, langFromPath, homePath } from '../../i18n';
 
 export async function getStaticPaths() {
@@ -123,20 +124,15 @@ const plain = limpiaEspacios((fuente.body ?? '')
 const recorta = (s: string, max: number) =>
   s.length > max ? s.slice(0, max - 3).replace(/\s+\S*$/, '') + '…' : s;
 const lema = limpiaEspacios(d.tagline ?? '').trim();
-const desc = lema || (plain ? recorta(plain, 155) : t('show.descFallback', { titulo: d.title }));
+const desc = descripcionDe(lema, plain, t('show.descFallback', { titulo: d.title }));
 
 // Datos estructurados: un TheaterEvent por función.
 const SITE = Astro.site ?? new URL('https://teatremuntaner.com');
 const posterUrl = new URL(d.poster.src, SITE).href;
 
 // endDate = inicio + duración real (o 90 min si no consta). Sin hora, acaba el mismo día.
-const showMinutes = Number(d.duration?.match(/(\d+)\s*min/i)?.[1] ?? 90);
-const endOf = (dt: { date: string; time?: string }) => {
-  if (!dt.time) return dt.date;
-  const t = new Date(`${dt.date}T${dt.time}:00Z`);
-  t.setUTCMinutes(t.getUTCMinutes() + showMinutes);
-  return t.toISOString().slice(0, 16);
-};
+const showMinutes = minutosDe(d.duration) ?? 90;
+const canonica = new URL(Astro.url.pathname, SITE).href;
 
 // Offer completo (price/priceCurrency/validFrom los rellena el sync de Qwantic;
 // si faltan se omiten, no se inventan).
@@ -172,9 +168,10 @@ const mkEvent = (dt: { date: string; time?: string; session?: string }) => ({
   '@context': 'https://schema.org',
   '@type': 'TheaterEvent',
   name: d.title,
-  performer: { '@type': 'PerformingGroup', name: d.artist ?? d.title },
-  startDate: dt.date + (dt.time ? 'T' + dt.time : ''),
-  endDate: endOf(dt),
+  performer: { '@type': 'PerformingGroup', name: interpreteDe(d.artist, d.title) },
+  url: canonica,
+  startDate: inicioConZona(dt.date, dt.time),
+  endDate: inicioConZona(dt.date, dt.time, showMinutes),
   eventStatus: 'https://schema.org/EventScheduled',
   eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
   image: posterUrl,
@@ -182,6 +179,8 @@ const mkEvent = (dt: { date: string; time?: string; session?: string }) => ({
   location: {
     '@type': 'Place',
     name: 'Teatre Muntaner',
+    url: 'https://teatremuntaner.com',
+    telephone: '+34614402738',
     address: { '@type': 'PostalAddress', streetAddress: 'Carrer de Muntaner 4', addressLocality: 'Barcelona', postalCode: '08011', addressCountry: 'ES' },
   },
   organizer: { '@type': 'Organization', name: 'Teatre Muntaner', url: 'https://teatremuntaner.com' },
@@ -219,7 +218,7 @@ const videoLd = (ytId || d.video) && videoUploadDate
 ---
 
 <BaseLayout
-  title={d.title}
+  title={tituloConCiudad(d.title, 'Barcelona', lang === 'ca' ? 'a' : 'en')}
   description={desc}
   accent={d.accent}
   accentInk={d.accentInk}

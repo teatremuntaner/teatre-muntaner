@@ -12,10 +12,10 @@ sourceHash: a404b738b5fbba2b
 generated: true
 ---
 
-SINOSPIS “ EM VEIG EN WALLAPOP”
+SINOSPIS “ ME VEO EN WALLAPOP”
 
-Em veig en Wallapop de Diego Arjona. Perfecte per a amants dels monòlegs i per als qui busquen convertir una nit normal en una experiència inoblidable.
+Me veo en Wallapop de Diego Arjona. Perfecte per a amants dels monòlegs i per als qui busquen convertir una nit normal en una experiència inoblidable.
 
-Diego Arjona, l'humorista que segur has vist en El Club de l'Acudit o Il·lustres Ignorants, torna a les taules amb el seu espectacle més personal i divertit. En Em veig en Wallapop tot pot passar: des d'improvisacions inesperades fins a bromes que sorgeixen del propi públic. Però l'única cosa garantida és una sessió contínua de riures i bon rotllo.
+Diego Arjona, l'humorista que segur has vist en El Club de l'Acudit o Il·lustres Ignorants, torna a les taules amb el seu espectacle més personal i divertit. En Me veo en Wallapop tot pot passar: des d'improvisacions inesperades fins a bromes que sorgeixen del propi públic. Però l'única cosa garantida és una sessió contínua de riures i bon rotllo.
 
 Espectacle per a majors de 18 anys

@@ -14,7 +14,7 @@ generated: true
 
 Sinopsi:
 
-Aleix Martel, conegut també com El Professor, presenta un espectacle d'humor i cançons pròpies en el qual el teatre es converteix en una aula. I aquesta vegada, els alumnes sou vosaltres.
+Aleix Martel, conegut també com El Profesor, presenta un espectacle d'humor i cançons pròpies en el qual el teatre es converteix en una aula. I aquesta vegada, els alumnes sou vosaltres.
 
 Un professor substitut entra en classe, dóna un cop d'ull al temari i decideix que avui donarà les lliçons a la seva manera. riu del que se suposa que cal prendre de debò i es pren de debò el que gairebé tots passen per alt. I té una mania molt seva. A la mínima, converteix qualsevol cosa en cançó.
 

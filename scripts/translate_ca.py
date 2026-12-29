@@ -71,6 +71,8 @@ KEEP_AS_IS = [
     "La Muntaner Teatre, S.L.",
     "Teatro Sofía",
     "Clap Show",
+    "Estoy Rara",
+    "Sobria y Serena",
     "Muntaner",
     # Marcas y productos de terceros: si no se protegen, Apertium los cuenta
     # como "palabras desconocidas" y puede llegar a descartar la frase entera.
@@ -111,8 +113,28 @@ PROTECT_PATTERNS = [
 PROTECT_RE = re.compile("|".join(PROTECT_PATTERNS), re.DOTALL)
 
 
-def _protect(text: str) -> tuple[str, list[str]]:
-    """Sustituye markdown y nombres propios por marcadores @@N@@."""
+# Titulos de espectaculo que salen dentro del texto de cualquier ficha.
+TITULOS_FIJOS = ("Corta el Cable Rojo",)
+
+
+def _es_mencion_del_titulo(encontrado: str, titulo: str, antes: str, despues: str) -> bool:
+    """Un titulo puede ser tambien una expresion corriente («el profesor»). Se protege cuando
+    esta escrito como titulo: igual, en mayusculas, entre comillas o con tres palabras o mas."""
+    return (
+        encontrado == titulo
+        or encontrado.isupper()
+        or encontrado.istitle()
+        or (antes in "\"«“'‘" and despues in "\"»”'’" and antes != "" and despues != "")
+        or len(titulo.split()) >= 3
+    )
+
+
+def _protect(text: str, titulos: tuple[str, ...] = ()) -> tuple[str, list[str]]:
+    """Sustituye markdown y nombres propios por marcadores @@N@@.
+
+    `titulos`: titulo del espectaculo de la ficha. El 29/12/2026 la web decia en catalan
+    «Tala el Cable Vermell», «Zero Drames»...: el campo title no se traducia, pero su
+    mencion dentro de la sinopsis si."""
     saved: list[str] = []
 
     def stash(match: re.Match) -> str:
@@ -120,6 +142,16 @@ def _protect(text: str) -> tuple[str, list[str]]:
         return f"@@{len(saved) - 1}@@"
 
     out = PROTECT_RE.sub(stash, text)
+
+    # Los mas largos primero, por si un titulo contiene a otro.
+    for titulo in sorted({*TITULOS_FIJOS, *(t.strip() for t in titulos if t and t.strip())}, key=len, reverse=True):
+        def stash_titulo(match: re.Match, titulo: str = titulo) -> str:
+            entero, ini, fin = match.string, match.start(), match.end()
+            if _es_mencion_del_titulo(match.group(0), titulo, entero[max(0, ini - 1):ini], entero[fin:fin + 1]):
+                return stash(match)
+            return match.group(0)
+
+        out = re.sub(rf"(?<!\w){re.escape(titulo)}(?!\w)", stash_titulo, out, flags=re.IGNORECASE)
 
     for term in KEEP_AS_IS:
         # \b no funciona bien con acentos en algunos casos; usamos limites laxos.
@@ -195,7 +227,7 @@ def _clean_marks(text: str) -> str:
     return GENFAIL_MARK_RE.sub("", text)
 
 
-def translate_block(text: str) -> tuple[str, bool]:
+def translate_block(text: str, titulos: tuple[str, ...] = ()) -> tuple[str, bool]:
     """Traduce un bloque. Devuelve (texto, se_ha_traducido)."""
     if not text or not text.strip():
         return text, False
@@ -206,7 +238,7 @@ def translate_block(text: str) -> tuple[str, bool]:
     der = text[len(text.rstrip()) :]
     nucleo = text.strip()
 
-    protected, saved = _protect(nucleo)
+    protected, saved = _protect(nucleo, titulos)
     raw = _api_translate(protected)
 
     # Si el bloque es largo y no parece espanol, lo dejamos intacto
@@ -218,7 +250,7 @@ def translate_block(text: str) -> tuple[str, bool]:
     return _restore(_clean_marks(raw), saved), True
 
 
-def translate(text: str) -> str:
+def translate(text: str, titulos: tuple[str, ...] = ()) -> str:
     """Traduce respetando parrafos: cada uno se evalua por separado."""
     if not text or not text.strip():
         return text
@@ -229,7 +261,7 @@ def translate(text: str) -> str:
         if re.fullmatch(r"\n\s*\n", part or ""):
             out.append(part)
         else:
-            out.append(translate_block(part)[0])
+            out.append(translate_block(part, titulos)[0])
     return "".join(out)
 
 
@@ -270,18 +302,21 @@ def existing_hash(path: Path) -> str | None:
 
 def build_translation(data: dict, body: str) -> tuple[dict, str]:
     out: dict = {}
+    # Y los nombres de quien actua («Edu Mutante» salia como «Edu Mutant»).
+    nombres = re.split(r",|/|&| y | i ", str(data.get("artist") or ""))
+    titulos = (str(data.get("title") or ""), *(n for n in nombres if n.strip()[:1].isupper()))
 
     for field in TEXT_FIELDS:
         value = data.get(field)
         if isinstance(value, str) and value.strip():
-            out[field] = translate(value)
+            out[field] = translate(value, titulos)
 
     for field in LIST_FIELDS:
         values = data.get(field) or []
         if values:
             out[field] = [translate(str(v)) for v in values]
 
-    ca_body = translate(body.strip()) if body.strip() else ""
+    ca_body = translate(body.strip(), titulos) if body.strip() else ""
     return out, ca_body
 
 
