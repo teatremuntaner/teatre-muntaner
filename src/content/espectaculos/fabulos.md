@@ -10,9 +10,6 @@ poster: ./fabulos.jpg
 accent: "#cc5154"
 accentInk: "#ffffff"
 dates:
-  - date: "2026-12-29"
-    time: "17:00"
-    session: "459197"
   - date: "2027-01-03"
     time: "12:00"
     session: "459200"

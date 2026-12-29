@@ -27,9 +27,6 @@ ratings:
 accent: "#ef2e31"
 accentInk: "#ffffff"
 dates:
-  - date: "2026-12-29"
-    time: "20:00"
-    session: "459728"
   - date: "2027-01-02"
     time: "17:00"
     session: "459732"
@@ -211,9 +208,6 @@ dates:
     time: "19:00"
     session: "460857"
 ventaQwantic:
-  - date: "2026-12-29"
-    time: "20:00"
-    estado: "ultimas"
   - date: "2027-01-02"
     time: "19:00"
     estado: "ultimas"
