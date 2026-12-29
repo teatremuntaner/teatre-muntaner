@@ -4,6 +4,7 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 import { hoyEnMadrid } from '../lib/schedule';
+import { ventaDe } from '../lib/disponibilidad';
 
 const MAX = 8;
 const dia = (iso: string) =>
@@ -24,7 +25,7 @@ const ANTES = `# Teatre Muntaner
 
 ## Páginas principales
 
-- [Cartelera y entradas](https://teatremuntaner.com/#espectaculos): espectáculos actualmente en venta
+- [Cartelera y entradas](https://teatremuntaner.com/#cartelera): espectáculos actualmente en venta
 - [Calendario de funciones](https://teatremuntaner.com/#calendario): todas las fechas por día
 - [Guía de espacios (PDF, castellano)](https://teatremuntaner.com/assets/files/GUIADEESPACIOS_CAST.pdf)
 - [Guia d'espais (PDF, català)](https://teatremuntaner.com/assets/files/GUIADESPAIS_CAT.pdf)
@@ -33,7 +34,7 @@ const ANTES = `# Teatre Muntaner
 
 - [funciones.json](https://teatremuntaner.com/funciones.json): feed JSON con la cartelera y todas las funciones a la venta (título, fechas, horas, enlace de compra), actualizado a diario
 - [Sitemap](https://teatremuntaner.com/sitemap-index.xml)
-- Datos estructurados schema.org (PerformingArtsTheater, TheaterEvent) en todas las páginas
+- Datos estructurados schema.org en la portada (PerformingArtsTheater) y en cada espectáculo con funciones por venir (TheaterEvent)
 
 `;
 
@@ -65,7 +66,7 @@ export const GET: APIRoute = async ({ site }) => {
       const d = s.data;
       const url = d.externalUrl || new URL(`espectaculos/${s.id}/`, base).href;
       const que = (d.genres.length ? d.genres.join(', ') : d.category).toLowerCase();
-      const cuando = futuras.slice(0, MAX).map((f) => dia(f.date) + (f.time ? `, ${f.time}` : '')).join('; ');
+      const cuando = futuras.slice(0, MAX).map((f) => dia(f.date) + (f.time ? `, ${f.time}` : '') + (ventaDe(d, f.date, f.time) === 'agotada' ? ' (agotada)' : '')).join('; ');
       const resto = futuras.length > MAX ? `; y ${futuras.length - MAX} más hasta el ${dia(futuras[futuras.length - 1].date)}` : '';
       return `- [${d.title.trim()}](${url}): ${que}. Funciones: ${cuando}${resto}`;
     });

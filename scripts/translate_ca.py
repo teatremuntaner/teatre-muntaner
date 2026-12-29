@@ -72,6 +72,7 @@ KEEP_AS_IS = [
     "Teatro Sofía",
     "Clap Show",
     "Estoy Rara",
+    "Mutante",
     "Sobria y Serena",
     "Muntaner",
     # Marcas y productos de terceros: si no se protegen, Apertium los cuenta
