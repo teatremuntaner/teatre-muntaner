@@ -209,6 +209,9 @@ dates:
     session: "460857"
 ventaQwantic:
   - date: "2027-01-02"
+    time: "17:00"
+    estado: "ultimas"
+  - date: "2027-01-02"
     time: "19:00"
     estado: "ultimas"
   - date: "2027-01-03"
