@@ -11,7 +11,10 @@ dates:
   - date: "2027-01-17"
     time: "12:30"
     session: "462989"
-ventaQwantic: []
+ventaQwantic:
+  - date: "2027-01-17"
+    time: "12:30"
+    estado: "ultimas"
 ticketUrl: https://lamuntaner.entradas.plus/entradas/comprarEvento?idEvento=22509
 qwanticEventId: "22509"
 priceFrom: 18
