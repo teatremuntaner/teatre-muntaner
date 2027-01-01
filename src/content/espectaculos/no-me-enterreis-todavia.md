@@ -17,7 +17,7 @@ dates:
 ventaQwantic:
   - date: "2027-02-28"
     time: "12:30"
-    estado: "ultimas"
+    estado: "agotada"
 ticketUrl: https://lamuntaner.entradas.plus/entradas/comprarEvento?idEvento=22530
 qwanticEventId: "22530"
 priceFrom: 18
